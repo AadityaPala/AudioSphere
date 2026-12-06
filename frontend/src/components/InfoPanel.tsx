@@ -8,7 +8,7 @@ interface InfoPanelProps {
   onClose?: () => void;
 }
 
-export function InfoPanel({ player, className = '', onClose, playerHostId }: InfoPanelProps) {
+export function InfoPanel({ player, className = '', onClose }: InfoPanelProps) {
   const { meta, enriched, enriching, currentIndex, queue, isPlaying, isBuffering } = player;
   const hasTrack = currentIndex !== -1 && queue[currentIndex];
   const currentUrl = hasTrack ? queue[currentIndex].url : '';
