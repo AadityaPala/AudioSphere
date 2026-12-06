@@ -296,8 +296,10 @@ function formatDiscoveryDuration(value: number | string): string {
 }
 
 async function discoveryGet<T>(path: string): Promise<T> {
-    if (!BACKEND_URL) throw new Error('VITE_BACKEND_URL is not configured.');
-    const response = await fetch(`${BACKEND_URL}${path}`, { headers: getAuthHeaders() });
+    if (!PYTHON_URL) throw new Error('VITE_PYTHON_URL is not configured for music discovery.');
+    const baseUrl = PYTHON_URL.replace(/\/+$/, '');
+    const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    const response = await fetch(`${baseUrl}${normalizedPath}`, { headers: getAuthHeaders() });
     if (!response.ok) {
         const detail = await response.text();
         throw new Error(`Discovery request failed (HTTP ${response.status}): ${detail || response.statusText}`);
@@ -305,7 +307,7 @@ async function discoveryGet<T>(path: string): Promise<T> {
     return response.json() as Promise<T>;
 }
 
-/** Reads the Last.fm chart through the Java API; discovery remains separate from the user's library. */
+/** Reads Last.fm discovery data from the Python service; library operations remain on the Java API. */
 export async function fetchDiscoveryCharts(limit = 12): Promise<DiscoveryTrack[]> {
     const data = await discoveryGet<any>(`/discovery/tracks?limit=${limit}`);
     const list = unwrapList(data, ['tracks', 'chart', 'toptracks']) ;

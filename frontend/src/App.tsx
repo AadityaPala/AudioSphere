@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
-import { Home as HomeIcon, Disc3 } from 'lucide-react';
+import { Home as HomeIcon, Disc3, Video, VideoOff } from 'lucide-react';
 import { AuthOverlay } from './components/AuthOverlay';
 import { Sidebar } from './components/Sidebar';
 import { PlayerView } from './components/PlayerView';
@@ -39,6 +39,15 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [view, setView] = useState<View>('player');
+  const [videoVisible, setVideoVisible] = useState(
+    () => localStorage.getItem('audiosphere-video-visible') !== 'false'
+  );
+
+  const toggleVideoVisibility = () => {
+    const next = !videoVisible;
+    localStorage.setItem('audiosphere-video-visible', String(next));
+    setVideoVisible(next);
+  };
 
   const player = usePlayer(songs);
   const onboarding = useOnboarding(token);
@@ -178,7 +187,12 @@ export default function App() {
       <CustomCursor />
 
       {/* Persistent YouTube host: keep mounted across view changes while playback is active. */}
-      <div className="fixed bottom-4 right-4 z-[60] w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl">
+      {/* Keep the iframe mounted in both visible and hidden modes so audio playback continues. */}
+      <div
+        className="fixed bottom-4 right-4 z-[60] w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl transition-opacity duration-200"
+        style={{ opacity: videoVisible ? 1 : 0, pointerEvents: videoVisible ? 'auto' : 'none' }}
+        aria-hidden={!videoVisible}
+      >
         <div className="flex items-center justify-between border-b border-white/10 px-3 py-2">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-300">YouTube Player</span>
           <span className="text-[10px] text-slate-500">AudioSphere playback</span>
@@ -201,6 +215,17 @@ export default function App() {
             }`}
           >
             <HomeIcon className="w-3.5 h-3.5" /> Home
+          </button>
+          <button
+            type="button"
+            onClick={toggleVideoVisibility}
+            aria-pressed={videoVisible}
+            aria-label={videoVisible ? 'Hide video' : 'Show video'}
+            title={videoVisible ? 'Hide video' : 'Show video'}
+            className="flex items-center gap-1.5 rounded-xl border border-white/[0.06] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300 transition-all duration-300 hover:bg-white/10 hover:text-white"
+          >
+            {videoVisible ? <VideoOff className="h-3.5 w-3.5" /> : <Video className="h-3.5 w-3.5" />}
+            {videoVisible ? 'Hide video' : 'Show video'}
           </button>
           <button
             onClick={() => setView('player')}
@@ -226,10 +251,10 @@ export default function App() {
         </div>
       )}
 
-      {view === 'player' && (
-        <>
+      {/* Keep the player UI mounted while Home is active so view switches cannot tear it down. */}
+      <>
           {/* Desktop resizable layout — player panel must allow disc to protrude (overflow visible) */}
-          <div className="hidden xl:flex flex-1 min-h-0 w-full p-3 lg:p-4 xl:pt-3">
+          <div className="hidden xl:flex flex-1 min-h-0 w-full p-3 lg:p-4 xl:pt-3" style={{ display: view === 'player' ? undefined : 'none' }}>
             <Group orientation="horizontal" className="flex w-full h-full gap-2">
               <Panel id="sidebar" defaultSize="22%" minSize="16%" maxSize="32%">
                 <Sidebar
@@ -264,7 +289,7 @@ export default function App() {
           </div>
 
           {/* Mobile / tablet layout: stacked flex, drawer for info */}
-          <div className="xl:hidden flex flex-1 min-h-0 w-full gap-3 p-3 xl:pt-3">
+          <div className="xl:hidden flex flex-1 min-h-0 w-full gap-3 p-3 xl:pt-3" style={{ display: view === 'player' ? undefined : 'none' }}>
             <Sidebar
               songs={player.mode === 'shuffle' ? player.queue : player.songs}
               queueMode={player.mode}
@@ -285,14 +310,14 @@ export default function App() {
           {/* Mobile slide-out drawer for Discover panel */}
           <div
             className={`xl:hidden fixed inset-0 z-50 transition-opacity duration-300 ${drawerOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            style={{ display: view === 'player' ? undefined : 'none' }}
           >
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDrawerOpen(false)} />
             <div className={`absolute top-0 right-0 h-full w-full max-w-md p-3 transition-transform duration-300 ${drawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
               <InfoPanel player={player} onClose={() => setDrawerOpen(false)} />
             </div>
           </div>
-        </>
-      )}
+      </>
 
       <LogoutModal
         open={logoutOpen}
