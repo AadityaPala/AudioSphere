@@ -86,12 +86,22 @@ async def lastfm_request(client, method, **params):
         },
     )
 
-    response.raise_for_status()
-    data = response.json()
+    response = await client.get(url, params=params)
 
-    if "error" in data:
-        raise RuntimeError(
-            f"Last.fm error: {data.get('message', 'Unknown error')}"
+    try:
+        data = response.json()
+    except ValueError:
+        data = {}
+    
+    if response.status_code != 200 or "error" in data:
+        logger.error(
+            "Last.fm API failure: HTTP %s, response: %s",
+            response.status_code,
+            data
+        )
+        raise HTTPException(
+            status_code=502,
+            detail=f"Last.fm API error: {data.get('message', 'Unknown upstream error')}"
         )
 
     return data
