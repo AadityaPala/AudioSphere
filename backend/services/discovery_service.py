@@ -7,6 +7,7 @@ import time
 from urllib.parse import quote
 
 import httpx
+from fastapi import HTTPException
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -74,35 +75,49 @@ def artist_name_from_id(value):
 
 async def lastfm_request(client, method, **params):
     if not LASTFM_API_KEY:
-        raise RuntimeError("LASTFM_API_KEY is not configured")
+        raise HTTPException(
+            status_code=503,
+            detail="Last.fm is not configured: LASTFM_API_KEY is missing",
+        )
 
-    response = await client.get(
-        LASTFM_URL,
-        params={
-            "method": method,
-            "api_key": LASTFM_API_KEY,
-            "format": "json",
-            **params,
-        },
-    )
-
-    response = await client.get(url, params=params)
+    try:
+        response = await client.get(
+            LASTFM_URL,
+            params={
+                "method": method,
+                "api_key": LASTFM_API_KEY,
+                "format": "json",
+                **params,
+            },
+        )
+    except httpx.RequestError as exc:
+        logger.exception("Last.fm request failed for method %s", method)
+        raise HTTPException(
+            status_code=502,
+            detail="Could not connect to Last.fm",
+        ) from exc
 
     try:
         data = response.json()
     except ValueError:
         data = {}
-    
-    if response.status_code != 200 or "error" in data:
+
+    if not isinstance(data, dict):
+        data = {}
+
+    # Last.fm can return API errors in a JSON body, sometimes with HTTP 200.
+    if response.status_code != 200 or data.get("error") is not None:
+        error_code = data.get("error")
+        error_message = data.get("message") or response.reason_phrase or "Unknown upstream error"
         logger.error(
-            "Last.fm API failure: HTTP %s, response: %s",
+            "Last.fm API failure for %s: HTTP %s, API error %s: %s",
+            method,
             response.status_code,
-            data
+            error_code,
+            error_message,
         )
-        raise HTTPException(
-            status_code=502,
-            detail=f"Last.fm API error: {data.get('message', 'Unknown upstream error')}"
-        )
+        detail = f"Last.fm API error {error_code}: {error_message}" if error_code is not None else f"Last.fm returned HTTP {response.status_code}"
+        raise HTTPException(status_code=502, detail=detail)
 
     return data
 
