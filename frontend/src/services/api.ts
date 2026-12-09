@@ -1,4 +1,4 @@
-import type { EnrichedMetadata, Recommendation } from '../types';
+import type { EnrichedMetadata, Recommendation, Song } from '../types';
 
 export const CAS_URL = import.meta.env.VITE_CAS_URL;
 export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
@@ -169,31 +169,66 @@ async function getYouTubeMetadata(url: string): Promise<{ title: string; author:
     };
 }
 
-export async function addSong(url: string): Promise<void> {
-    // Resolve the actual YouTube title and enrich it before saving to the Java API.
-    const youtube = await getYouTubeMetadata(url);
-    const title = youtube.title;
-    const trackMetadata = await fetchTrackMetadata(title);
-    const artist = trackMetadata.artist !== 'Unknown Artist' ? trackMetadata.artist : (youtube.author || 'Unknown Artist');
-    const enriched = await fetchEnrichedMetadata(artist, title);
-
-    const res = await fetch(`${BACKEND_URL}/links`, {
+export async function savePlaylistTrack(song: Song): Promise<Song> {
+    const response = await fetch(`${BACKEND_URL}/links`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
-            url,
-            title,
-            artist,
-            albumArtUrl: enriched?.albumArtUrl || trackMetadata.artwork,
-            genre: enriched?.genre || '',
-            releaseYear: enriched?.releaseYear || '',
-            lyrics: enriched?.lyrics || '',
+            url: song.url,
+            title: song.title,
+            artist: song.artist || '',
+            albumArtUrl: song.albumArtUrl || '',
+            genre: song.genre || '',
+            releaseYear: song.releaseYear || '',
+            lyrics: song.lyrics || '',
         }),
     });
-    if (!res.ok) {
-        if (res.status === 400) throw new Error('This track may already be in your library, or its details are invalid.');
-        throw new Error(`Failed to add track (HTTP ${res.status}).`);
+
+    if (!response.ok) {
+        if (response.status === 400) {
+            throw new Error('This track is already in your library, or its details are invalid.');
+        }
+        throw new Error(`Failed to add track (HTTP ${response.status}).`);
     }
+
+    return song;
+}
+
+export async function addSong(url: string): Promise<Song> {
+    const youtube = await getYouTubeMetadata(url);
+    const title = youtube.title;
+    const trackMetadata = await fetchTrackMetadata(title);
+    const artist = trackMetadata.artist !== 'Unknown Artist'
+        ? trackMetadata.artist
+        : (youtube.author || 'Unknown Artist');
+    const enriched = await fetchEnrichedMetadata(artist, title);
+
+    return savePlaylistTrack({
+        url,
+        title,
+        artist,
+        albumArtUrl: enriched?.albumArtUrl || trackMetadata.artwork,
+        genre: enriched?.genre || '',
+        releaseYear: enriched?.releaseYear || '',
+        lyrics: enriched?.lyrics || '',
+    });
+}
+
+export async function addDiscoverySong(track: DiscoveryTrack): Promise<Song> {
+    // Persist only after the user explicitly selects the add button.
+    const videoId = track.videoId || await resolveDiscoveryTrack(track.artist, track.title);
+    const url = `https://www.youtube.com/watch?v=${videoId}`;
+    const enriched = await fetchEnrichedMetadata(track.artist, track.title);
+
+    return savePlaylistTrack({
+        url,
+        title: track.title,
+        artist: track.artist,
+        albumArtUrl: enriched?.albumArtUrl || track.artwork || '',
+        genre: enriched?.genre || '',
+        releaseYear: enriched?.releaseYear || '',
+        lyrics: enriched?.lyrics || '',
+    });
 }
 
 export async function removeSong(url: string): Promise<void> {

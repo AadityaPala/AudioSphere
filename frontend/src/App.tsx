@@ -13,8 +13,8 @@ import { CustomCursor } from './components/CustomCursor';
 import { ProfileDropdown } from './components/ProfileDropdown';
 import { usePlayer } from './hooks/usePlayer';
 import { useOnboarding } from './hooks/useOnboarding';
-import { CAS_URL, fetchPlaylists, addSong, removeSong, fetchRecommendations } from './services/api';
-import type { Song, Recommendation } from './types';
+import { CAS_URL, fetchPlaylists, addSong, addDiscoverySong, savePlaylistTrack, removeSong, fetchRecommendations } from './services/api';
+import type { Song, Recommendation, DiscoveryTrack } from './types';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
@@ -38,7 +38,9 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
-  const [view, setView] = useState<View>('player');
+  const [view, setView] = useState<View>(() => localStorage.getItem('audiosphere-view') === 'home' ? 'home' : 'player');
+  const [addingTrackId, setAddingTrackId] = useState<string | null>(null);
+  const [undoNotice, setUndoNotice] = useState<{ message: string; undo: () => Promise<void> } | null>(null);
   const [videoVisible, setVideoVisible] = useState(
     () => localStorage.getItem('audiosphere-video-visible') !== 'false'
   );
@@ -47,6 +49,32 @@ export default function App() {
     const next = !videoVisible;
     localStorage.setItem('audiosphere-video-visible', String(next));
     setVideoVisible(next);
+  };
+
+  useEffect(() => {
+    localStorage.setItem('audiosphere-view', view);
+  }, [view]);
+
+  useEffect(() => {
+    if (!undoNotice) return;
+    const timer = window.setTimeout(() => setUndoNotice(null), 10000);
+    return () => window.clearTimeout(timer);
+  }, [undoNotice]);
+
+  const showUndo = (message: string, undo: () => Promise<void>) => {
+    setUndoNotice({ message, undo });
+  };
+
+  const runUndo = async () => {
+    const notice = undoNotice;
+    if (!notice) return;
+    setUndoNotice(null);
+    try {
+      await notice.undo();
+    } catch (error) {
+      console.error('Undo failed:', error);
+      window.alert(error instanceof Error ? error.message : 'Could not undo that action.');
+    }
   };
 
   const player = usePlayer(songs);
@@ -133,6 +161,8 @@ export default function App() {
     setSongs([]);
     setRecommendations([]);
     setRecommendationsLoading(false);
+    localStorage.removeItem('audiosphere-home-state-v1');
+    localStorage.removeItem('audiosphere-view');
     setView('player');
   };
 
@@ -141,8 +171,12 @@ export default function App() {
   const handleAdd = async (url: string) => {
     setLoading(true);
     try {
-      await addSong(url);
+      const added = await addSong(url);
       await loadSongs();
+      showUndo(`Added "${added.title}" to your library`, async () => {
+        await removeSong(added.url);
+        await loadSongs();
+      });
     } catch (error) {
       console.error('Failed to add track:', error);
       window.alert(error instanceof Error ? error.message : 'Failed to add track.');
@@ -152,10 +186,34 @@ export default function App() {
     }
   };
 
+  const handleAddDiscoveryTrack = async (track: DiscoveryTrack) => {
+    setAddingTrackId(track.id);
+    try {
+      const added = await addDiscoverySong(track);
+      await loadSongs();
+      showUndo(`Added "${added.title}" to your library`, async () => {
+        await removeSong(added.url);
+        await loadSongs();
+      });
+    } catch (error) {
+      console.error('Failed to add discovery track:', error);
+      window.alert(error instanceof Error ? error.message : 'Failed to add track.');
+    } finally {
+      setAddingTrackId(null);
+    }
+  };
+
   const handleRemove = async (url: string) => {
+    const removed = songs.find((song) => song.url === url);
     try {
       await removeSong(url);
       await loadSongs();
+      if (removed) {
+        showUndo(`Removed "${removed.title}" from your library`, async () => {
+          await savePlaylistTrack(removed);
+          await loadSongs();
+        });
+      }
     } catch (error) {
       console.error('Failed to remove track:', error);
       window.alert(error instanceof Error ? error.message : 'Failed to remove track.');
@@ -243,10 +301,20 @@ export default function App() {
         </div>
       )}
 
-      {view === 'home' && token && (
-        <div className="flex-1 min-h-0 w-full p-3 xl:p-4 xl:pt-3">
+      {token && (
+        <div
+          className="flex-1 min-h-0 w-full p-3 xl:p-4 xl:pt-3"
+          style={{ display: view === 'home' ? undefined : 'none' }}
+        >
           <div className="h-full w-full bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
-            <HomePage displayName={onboarding.displayName} songs={songs} player={player} />
+            <HomePage
+              active={view === 'home'}
+              displayName={onboarding.displayName}
+              songs={songs}
+              player={player}
+              onAddTrack={handleAddDiscoveryTrack}
+              addingTrackId={addingTrackId}
+            />
           </div>
         </div>
       )}
@@ -258,7 +326,7 @@ export default function App() {
             <Group orientation="horizontal" className="flex w-full h-full gap-2">
               <Panel id="sidebar" defaultSize="22%" minSize="16%" maxSize="32%">
                 <Sidebar
-                  songs={player.mode === 'shuffle' ? player.queue : player.songs}
+                  songs={player.songs}
                   queueMode={player.mode}
                   handleAdd={handleAdd}
                   handleRemove={handleRemove}
@@ -266,6 +334,9 @@ export default function App() {
                   loading={loading}
                   displayName={onboarding.displayName}
                   currentTrackUrl={player.currentIndex >= 0 ? player.queue[player.currentIndex]?.url ?? null : null}
+                  currentTrack={player.currentIndex >= 0 ? player.queue[player.currentIndex] ?? null : null}
+                  onPlayCurrent={player.togglePlay}
+                  onSaveCurrent={() => { const current = player.currentIndex >= 0 ? player.queue[player.currentIndex] : null; if (current) void handleAdd(current.url); }}
                   isPlaying={player.isPlaying}
                   recommendations={recommendations}
                   recommendationsLoading={recommendationsLoading}
@@ -291,7 +362,7 @@ export default function App() {
           {/* Mobile / tablet layout: stacked flex, drawer for info */}
           <div className="xl:hidden flex flex-1 min-h-0 w-full gap-3 p-3 xl:pt-3" style={{ display: view === 'player' ? undefined : 'none' }}>
             <Sidebar
-              songs={player.mode === 'shuffle' ? player.queue : player.songs}
+              songs={player.songs}
               queueMode={player.mode}
               handleAdd={handleAdd}
               handleRemove={handleRemove}
@@ -299,6 +370,9 @@ export default function App() {
               loading={loading}
               displayName={onboarding.displayName}
               currentTrackUrl={player.currentIndex >= 0 ? player.queue[player.currentIndex]?.url ?? null : null}
+              currentTrack={player.currentIndex >= 0 ? player.queue[player.currentIndex] ?? null : null}
+              onPlayCurrent={player.togglePlay}
+              onSaveCurrent={() => { const current = player.currentIndex >= 0 ? player.queue[player.currentIndex] : null; if (current) void handleAdd(current.url); }}
               isPlaying={player.isPlaying}
               recommendations={recommendations}
               recommendationsLoading={recommendationsLoading}
@@ -318,6 +392,14 @@ export default function App() {
             </div>
           </div>
       </>
+
+      {undoNotice && (
+        <div role="status" className="fixed bottom-5 left-1/2 z-[90] flex w-[min(92vw,440px)] -translate-x-1/2 items-center gap-3 rounded-2xl border border-white/15 bg-[#111323]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
+          <span className="min-w-0 flex-1 truncate text-xs text-slate-200">{undoNotice.message}</span>
+          <button type="button" onClick={() => void runUndo()} className="shrink-0 rounded-lg border border-cyan-300/20 bg-cyan-300/10 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-300/20">Undo</button>
+          <button type="button" onClick={() => setUndoNotice(null)} aria-label="Dismiss undo message" className="shrink-0 rounded-lg p-1 text-slate-500 transition hover:bg-white/10 hover:text-white">×</button>
+        </div>
+      )}
 
       <LogoutModal
         open={logoutOpen}

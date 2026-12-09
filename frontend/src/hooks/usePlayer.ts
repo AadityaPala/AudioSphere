@@ -60,6 +60,8 @@ export function usePlayer(initialSongs: Song[]) {
   const volumeRef = useRef(volume);
   const requestIdRef = useRef(0);
   const fallbackAttemptedRequestRef = useRef<number | null>(null);
+  const discoveryQueueRef = useRef(false);
+  const discoveryQueueOriginalRef = useRef<Song[]>([]);
 
   useEffect(() => {
     queueRef.current = queue;
@@ -73,7 +75,7 @@ export function usePlayer(initialSongs: Song[]) {
 
   useEffect(() => {
     setSongs(initialSongs);
-    if (mode === 'sequential') {
+    if (!discoveryQueueRef.current && mode === 'sequential') {
       queueRef.current = initialSongs;
       setQueue(initialSongs);
     }
@@ -168,17 +170,31 @@ export function usePlayer(initialSongs: Song[]) {
 
   const playDiscoveryTracks = useCallback((tracks: Song[], startIndex = 0) => {
     if (!tracks.length) return;
-    // Discovery playback uses a transient queue; it never writes to the user's library.
-    queueRef.current = tracks;
+    // Discovery playback uses a transient queue; it never replaces the saved library.
+    discoveryQueueRef.current = true;
+    discoveryQueueOriginalRef.current = tracks;
+    const safeStartIndex = Math.max(0, Math.min(startIndex, tracks.length - 1));
+    const selectedUrl = tracks[safeStartIndex]?.url;
+    const playbackQueue = [...tracks];
+    if (mode === 'shuffle') {
+      for (let i = playbackQueue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [playbackQueue[i], playbackQueue[j]] = [playbackQueue[j], playbackQueue[i]];
+      }
+    }
+    const playbackIndex = Math.max(0, playbackQueue.findIndex((song) => song.url === selectedUrl));
+    queueRef.current = playbackQueue;
     indexRef.current = -1;
-    setQueue(tracks);
+    setQueue(playbackQueue);
     setCurrentIndex(-1);
-    void playSong(Math.max(0, Math.min(startIndex, tracks.length - 1)));
-  }, [playSong]);
+    void playSong(playbackIndex);
+  }, [mode, playSong]);
 
   const playLibraryTrack = useCallback((url: string) => {
     const libraryIndex = songs.findIndex((song) => song.url === url);
     if (libraryIndex < 0) return;
+    discoveryQueueRef.current = false;
+    discoveryQueueOriginalRef.current = [];
     queueRef.current = songs;
     indexRef.current = -1;
     setQueue(songs);
@@ -187,6 +203,8 @@ export function usePlayer(initialSongs: Song[]) {
   }, [songs, playSong]);
 
   const restoreLibraryQueue = useCallback(() => {
+    discoveryQueueRef.current = false;
+    discoveryQueueOriginalRef.current = [];
     queueRef.current = songs;
     indexRef.current = -1;
     setQueue(songs);
@@ -439,7 +457,8 @@ export function usePlayer(initialSongs: Song[]) {
   const toggleShuffle = () => {
     if (mode === 'sequential') {
       setMode('shuffle');
-      const shuffled = [...songs];
+      const source = discoveryQueueRef.current ? queueRef.current : songs;
+      const shuffled = [...source];
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
@@ -452,9 +471,10 @@ export function usePlayer(initialSongs: Song[]) {
     } else {
       const currentUrl = queueRef.current[indexRef.current]?.url;
       setMode('sequential');
-      queueRef.current = songs;
-      setQueue(songs);
-      const originalIndex = songs.findIndex((song) => song.url === currentUrl);
+      const source = discoveryQueueRef.current ? discoveryQueueOriginalRef.current : songs;
+      queueRef.current = source;
+      setQueue(source);
+      const originalIndex = source.findIndex((song) => song.url === currentUrl);
       const safeIdx = originalIndex !== -1 ? originalIndex : 0;
       setCurrentIndex(safeIdx);
       indexRef.current = safeIdx;

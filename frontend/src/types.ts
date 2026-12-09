@@ -6,7 +6,15 @@ declare global {
   }
 }
 
-export interface Song { url: string; title: string; }
+export interface Song {
+  url: string;
+  title: string;
+  artist?: string;
+  albumArtUrl?: string;
+  genre?: string;
+  releaseYear?: string;
+  lyrics?: string;
+}
 export type PlaybackMode = 'sequential' | 'shuffle';
 export interface TrackMetadata { artist: string; artwork: string; }
 export interface EnrichedMetadata {

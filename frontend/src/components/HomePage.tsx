@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type RefObject } from 'react';
-import { Disc3, Loader2, Music2, Play, Radio, RefreshCw, Search, Sparkles, Users } from 'lucide-react';
+import { Check, Disc3, Loader2, Music2, Play, Plus, Radio, RefreshCw, Search, Sparkles, Users } from 'lucide-react';
 import type { DiscoveryArtist, DiscoveryTrack, Song } from '../types';
 import { fetchArtistTracks, fetchDiscoveryCharts, fetchPopularArtists, resolveDiscoveryTrack, searchDiscovery } from '../services/api';
 import { useScrollRestore } from '../hooks/useScrollRestore';
@@ -8,6 +8,9 @@ interface HomePageProps {
   displayName: string | null;
   songs: Song[];
   player: any;
+  active: boolean;
+  onAddTrack: (track: DiscoveryTrack) => Promise<void>;
+  addingTrackId: string | null;
 }
 
 function getGreeting() {
@@ -24,21 +27,40 @@ function formatCount(value?: string) {
   return number.toLocaleString();
 }
 
-export function HomePage({ displayName, songs, player }: HomePageProps) {
+const HOME_STATE_KEY = 'audiosphere-home-state-v1';
+
+interface PersistedHomeState {
+  searchQuery?: string;
+  submittedQuery?: string;
+  selectedArtist?: DiscoveryArtist | null;
+}
+
+function readPersistedHomeState(): PersistedHomeState {
+  try {
+    const raw = localStorage.getItem(HOME_STATE_KEY);
+    return raw ? JSON.parse(raw) as PersistedHomeState : {};
+  } catch {
+    return {};
+  }
+}
+
+
+export function HomePage({ displayName, songs, player, active, onAddTrack, addingTrackId }: HomePageProps) {
   const greeting = getGreeting();
   const name = displayName?.trim();
   const heading = name ? `${greeting}, ${name}.` : `${greeting}.`;
-  const scrollRef = useScrollRestore('home', true) as RefObject<HTMLDivElement>;
+  const scrollRef = useScrollRestore('home', active) as RefObject<HTMLDivElement>;
   const [artists, setArtists] = useState<DiscoveryArtist[]>([]);
   const [charts, setCharts] = useState<DiscoveryTrack[]>([]);
-  const [selectedArtist, setSelectedArtist] = useState<DiscoveryArtist | null>(null);
+  const [selectedArtist, setSelectedArtist] = useState<DiscoveryArtist | null>(() => readPersistedHomeState().selectedArtist || null);
   const [artistTracks, setArtistTracks] = useState<DiscoveryTrack[]>([]);
   const [loadingHome, setLoadingHome] = useState(true);
   const [loadingArtist, setLoadingArtist] = useState(false);
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [artistError, setArtistError] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => readPersistedHomeState().searchQuery || '');
+  const [submittedQuery, setSubmittedQuery] = useState(() => readPersistedHomeState().submittedQuery || '');
   const [searchResults, setSearchResults] = useState<{ artists: DiscoveryArtist[]; tracks: DiscoveryTrack[] }>({ artists: [], tracks: [] });
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState('');
@@ -66,10 +88,43 @@ export function HomePage({ displayName, songs, player }: HomePageProps) {
 
   useEffect(() => { void loadDiscovery(); }, []);
 
-  const runSearch = async (event: FormEvent) => {
-    event.preventDefault();
-    const query = searchQuery.trim();
-    if (query.length < 2) return;
+  useEffect(() => {
+    try {
+      localStorage.setItem(HOME_STATE_KEY, JSON.stringify({ searchQuery, submittedQuery, selectedArtist }));
+    } catch {
+      // Ignore browser storage quota or privacy-mode errors.
+    }
+  }, [searchQuery, submittedQuery, selectedArtist]);
+
+  useEffect(() => {
+    if (submittedQuery.trim().length >= 2) void performSearch(submittedQuery);
+    // Restore the last submitted search once after reload.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const artist = selectedArtist;
+    if (!artist) {
+      setArtistTracks([]);
+      setArtistError('');
+      return;
+    }
+
+    let cancelled = false;
+    setArtistTracks([]);
+    setArtistError('');
+    setLoadingArtist(true);
+    fetchArtistTracks(artist.id || artist.name, 12)
+      .then((tracks) => { if (!cancelled) setArtistTracks(tracks); })
+      .catch((cause) => {
+        if (!cancelled) setArtistError(cause instanceof Error ? cause.message : 'Could not load this artist.');
+      })
+      .finally(() => { if (!cancelled) setLoadingArtist(false); });
+
+    return () => { cancelled = true; };
+  }, [selectedArtist?.id]);
+
+  const performSearch = async (query: string) => {
     setSearching(true);
     setSearchError('');
     try {
@@ -81,18 +136,16 @@ export function HomePage({ displayName, songs, player }: HomePageProps) {
     }
   };
 
-  const openArtist = async (artist: DiscoveryArtist) => {
+  const runSearch = async (event: FormEvent) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    if (query.length < 2) return;
+    setSubmittedQuery(query);
+    await performSearch(query);
+  };
+
+  const openArtist = (artist: DiscoveryArtist) => {
     setSelectedArtist(artist);
-    setArtistTracks([]);
-    setArtistError('');
-    setLoadingArtist(true);
-    try {
-      setArtistTracks(await fetchArtistTracks(artist.name, 12));
-    } catch (cause) {
-      setArtistError(cause instanceof Error ? cause.message : 'Could not load this artist.');
-    } finally {
-      setLoadingArtist(false);
-    }
   };
 
   const playDiscovery = async (track: DiscoveryTrack, queue: DiscoveryTrack[]) => {
@@ -138,6 +191,12 @@ export function HomePage({ displayName, songs, player }: HomePageProps) {
   const libraryUrls = useMemo(() => new Set(songs.map((song) => song.url)), [songs]);
 
   const renderTrack = (track: DiscoveryTrack, queue: DiscoveryTrack[], index: number) => {
+    const normalizedTitle = track.title.trim().toLowerCase();
+    const normalizedArtist = track.artist.trim().toLowerCase();
+    const isSaved = songs.some((song) =>
+      song.title.trim().toLowerCase() === normalizedTitle &&
+      (!song.artist || song.artist.trim().toLowerCase() === normalizedArtist)
+    );
     const isCurrent = player.queue?.[player.currentIndex]?.title === track.title &&
       player.queue?.[player.currentIndex]?.url?.includes('youtube.com/watch');
     return (
@@ -164,6 +223,16 @@ export function HomePage({ displayName, songs, player }: HomePageProps) {
             className="grid h-9 w-9 place-items-center rounded-full border border-indigo-400/20 bg-indigo-500/15 text-indigo-100 transition hover:bg-indigo-500/30 disabled:cursor-wait disabled:opacity-60"
           >
             {playingTrackId === track.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => void onAddTrack(track)}
+            disabled={isSaved || addingTrackId === track.id}
+            title={isSaved ? 'Already in your library' : 'Add to your library'}
+            aria-label={isSaved ? `${track.title} is in your library` : `Add ${track.title} to your library`}
+            className={`grid h-9 w-9 place-items-center rounded-full border transition disabled:cursor-default disabled:opacity-70 ${isSaved ? "border-emerald-400/20 bg-emerald-500/10 text-emerald-200" : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-cyan-300/30 hover:bg-cyan-400/10 hover:text-cyan-100"}`}
+          >
+            {addingTrackId === track.id ? <Loader2 className="h-4 w-4 animate-spin" /> : isSaved ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           </button>
         </div>
       </div>

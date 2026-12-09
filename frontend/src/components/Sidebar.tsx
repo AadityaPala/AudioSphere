@@ -15,6 +15,9 @@ interface SidebarProps {
   loading: boolean;
   displayName?: string | null;
   currentTrackUrl?: string | null;
+  currentTrack?: Song | null;
+  onPlayCurrent?: () => void;
+  onSaveCurrent?: () => void;
   isPlaying?: boolean;
   className?: string;
   recommendations?: Recommendation[];
@@ -22,12 +25,13 @@ interface SidebarProps {
   onRefreshRecommendations?: () => void;
 }
 
-export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, displayName = null, currentTrackUrl = null, isPlaying = false, className = '', recommendations = [], recommendationsLoading = false, onRefreshRecommendations }: SidebarProps) {
+export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, displayName = null, currentTrackUrl = null, currentTrack = null, onPlayCurrent, onSaveCurrent, isPlaying = false, className = '', recommendations = [], recommendationsLoading = false, onRefreshRecommendations }: SidebarProps) {
   const [inputUrl, setInputUrl] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'library' | 'recommendations'>('library');
   const previewRef = useRef<HTMLAudioElement | null>(null);
   const scrollRef = useScrollRestore('library', songs.length >= 0);
+  const unsavedCurrentTrack = currentTrack && !songs.some((song) => song.url === currentTrack.url) ? currentTrack : null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,8 +103,24 @@ export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, d
           ref={scrollRef as React.RefObject<HTMLUListElement>}
           className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar"
         >
-          {songs.length === 0 && (
+          {songs.length === 0 && !unsavedCurrentTrack && (
             <li className="text-[11px] text-slate-500 text-center py-8">No songs yet. Add a YouTube link above.</li>
+          )}
+          {unsavedCurrentTrack && (
+            <li className="list-none rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.07] p-2.5">
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={onPlayCurrent} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`Open now playing: ${unsavedCurrentTrack.title}`}>
+                  <TrackThumbnail title={unsavedCurrentTrack.title} className="h-10 w-10 rounded-xl shadow-md" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-medium text-white">{unsavedCurrentTrack.title}</span>
+                    <span className="block truncate text-[9px] uppercase tracking-wider text-cyan-200/80">Now playing · Not saved</span>
+                  </span>
+                </button>
+                <button type="button" disabled={loading || !onSaveCurrent} onClick={onSaveCurrent} title="Add this track to your library" aria-label="Save currently playing track" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-cyan-300/20 bg-cyan-300/10 text-cyan-100 hover:bg-cyan-300/20 disabled:opacity-50">
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            </li>
           )}
           {songs.map((song, i) => {
             const isCurrent = currentTrackUrl === song.url;
