@@ -12,7 +12,8 @@ A modern music library and discovery experience built around a YouTube-powered p
 
 - **Personal music library** — add and remove YouTube tracks and manage a saved collection.
 - **Integrated player** — play tracks in the application, switch between the Home and Now Playing views, and control the visibility of the video player without unmounting playback.
-- **Music discovery** — browse popular artists and trending tracks, open artist details and top tracks, and search discovery results.
+- **Music discovery** — search Audius and YouTube, browse Audius creators and their tracks, and resolve playable YouTube videos.
+- **Community charts** — rank tracks saved across AudioSphere user libraries instead of relying on a third-party global chart.
 - **Track enrichment** — retrieve album artwork and release metadata from iTunes, and lyrics from LRCLIB. Lyrics lookup tries an exact match first and validates search fallbacks.
 - **Music recommendations** — surface tracks using library and listening-genre context through the connected recommendation service.
 - **Responsive workspace** — resizable library, player, and information panels on larger screens, with an adapted layout for smaller screens.
@@ -41,9 +42,15 @@ AudioSphere is split into a React client, a Python metadata/discovery service, a
                                                      │
                                ┌─────────────────────┼──────────────────┐
                                │                     │                  │
-                            Last.fm               iTunes             LRCLIB
-                               │
-                         YouTube Data API
+                             Audius                YouTube          iTunes + LRCLIB
+                         artist/track search     video search       metadata/lyrics
+                               │                     │
+                               └──────────┬──────────┘
+                                          │
+                                   FastAPI discovery
+                                          │
+                     Java library API ───┴─── Neon PostgreSQL
+                      user playlists       AudioSphere chart
 ```
 
 > **Service boundary:** the frontend expects authentication/CAS and music-library APIs at `VITE_CAS_URL` and `VITE_BACKEND_URL`. Those services are not implemented in this repository; provide compatible service deployments to use the complete application. This repository contains the React frontend and the FastAPI service.
@@ -54,7 +61,7 @@ AudioSphere is split into a React client, a Python metadata/discovery service, a
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4 |
 | Backend | Python 3.11+, FastAPI, Uvicorn, HTTPX |
-| Discovery and metadata | Last.fm API, iTunes Search API, LRCLIB, YouTube Data API |
+| Discovery and metadata | Audius API, YouTube Data API, iTunes Search API, LRCLIB |
 | Observability and caching | Prometheus FastAPI Instrumentator, in-memory TTL cache |
 
 ## Repository layout
@@ -110,8 +117,9 @@ python -m pip install -e . python-dotenv
 Create `backend/.env`:
 
 ```dotenv
-LASTFM_API_KEY=your_lastfm_api_key
+AUDIUS_API_KEY=your_audius_api_key
 YOUTUBE_API_KEY=your_youtube_data_api_key
+YOUTUBE_REGION_CODE=IN
 ```
 
 Start the API:
@@ -172,7 +180,7 @@ The Python service currently exposes the following main routes:
 | `GET` | `/metadata/enrich` | Retrieve artwork, genre, release year, and lyrics for a track |
 | `GET` | `/discovery/home` | Home discovery data |
 | `GET` | `/discovery/artists` | Popular artists |
-| `GET` | `/discovery/tracks` | Trending tracks |
+| `GET` | `/discovery/tracks` | Legacy compatibility route; returns no third-party chart |
 | `GET` | `/discovery/artists/{artist_id}` | Artist details |
 | `GET` | `/discovery/artists/{artist_id}/tracks` | An artist's top tracks |
 | `GET` | `/discovery/search` | Search artists and tracks |
@@ -180,6 +188,8 @@ The Python service currently exposes the following main routes:
 | `POST` | `/recommendations` | Generate recommendations from seed-track data |
 
 Prometheus metrics are exposed at `/metrics`.
+
+The Java library API also exposes `GET /links/trending?limit=12`. It ranks tracks by the number of distinct users who currently have them saved. This is an all-time **Most Added on AudioSphere** chart; removed playlist entries and play events are not retained by the current library schema.
 
 ## Configuration notes
 

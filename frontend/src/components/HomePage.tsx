@@ -99,24 +99,34 @@ export function HomePage({ displayName, songs, player }: HomePageProps) {
     setPlayingTrackId(track.id);
     try {
       const selectedQueueIndex = queue.findIndex((item) => item.id === track.id);
-      const resolved = await Promise.allSettled(queue.map(async (item) => {
-        const videoId = item.videoId || await resolveDiscoveryTrack(item.artist, item.title);
-        return { url: `https://www.youtube.com/watch?v=${videoId}`, title: item.title };
-      }));
+      const selectedTrack = selectedQueueIndex >= 0 ? queue[selectedQueueIndex] : track;
       const playable: Song[] = [];
       let selectedIndex = -1;
-      resolved.forEach((result, index) => {
-        if (result.status === 'fulfilled') {
-          if (index === selectedQueueIndex) selectedIndex = playable.length;
-          playable.push(result.value);
-        }
+
+      // Reuse resolved videos and resolve only the selected Audius result on demand.
+      queue.forEach((item, index) => {
+        if (!item.videoId) return;
+        if (index === selectedQueueIndex) selectedIndex = playable.length;
+        playable.push({
+          url: `https://www.youtube.com/watch?v=${item.videoId}`,
+          title: item.title,
+        });
       });
+
       if (selectedIndex < 0) {
-        const videoId = track.videoId || await resolveDiscoveryTrack(track.artist, track.title);
-        playable.unshift({ url: `https://www.youtube.com/watch?v=${videoId}`, title: track.title });
-        selectedIndex = 0;
+        const videoId = selectedTrack.videoId ||
+          await resolveDiscoveryTrack(selectedTrack.artist, selectedTrack.title);
+        const insertAt = queue
+          .slice(0, selectedQueueIndex >= 0 ? selectedQueueIndex : queue.length)
+          .filter((item) => Boolean(item.videoId)).length;
+        playable.splice(insertAt, 0, {
+          url: `https://www.youtube.com/watch?v=${videoId}`,
+          title: selectedTrack.title,
+        });
+        selectedIndex = insertAt;
       }
-      if (!playable.length) throw new Error('YouTube could not find playable videos for these tracks.');
+
+      if (!playable.length) throw new Error('No playable YouTube videos were found for these tracks.');
       player.playDiscoveryTracks(playable, selectedIndex);
     } catch (cause) {
       window.alert(cause instanceof Error ? cause.message : 'Unable to play this track.');
@@ -171,7 +181,7 @@ export function HomePage({ displayName, songs, player }: HomePageProps) {
           <div>
             <p className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-cyan-300/80"><Sparkles className="h-3.5 w-3.5" /> Your daily soundtrack</p>
             <h1 className="bg-gradient-to-r from-white via-blue-100 to-indigo-200 bg-clip-text text-2xl font-bold tracking-tight text-transparent sm:text-3xl lg:text-4xl">{heading}</h1>
-            <p className="mt-1.5 text-sm text-slate-400">Explore what the world is listening to.</p>
+            <p className="mt-1.5 text-sm text-slate-400">Discover artists and tracks, then see what the AudioSphere community is saving.</p>
           </div>
           <button type="button" onClick={() => void loadDiscovery()} disabled={loadingHome} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-300 transition hover:bg-white/10 disabled:opacity-50">
             <RefreshCw className={`h-3.5 w-3.5 ${loadingHome ? 'animate-spin' : ''}`} /> Refresh
@@ -202,7 +212,7 @@ export function HomePage({ displayName, songs, player }: HomePageProps) {
         <div className="mb-4 flex items-center gap-2">
           <Users className="h-4 w-4 text-indigo-300" />
           <h2 className="text-lg font-semibold tracking-tight">Popular Artists</h2>
-          <span className="text-[10px] text-slate-500">Trending on Last.fm</span>
+          <span className="text-[10px] text-slate-500">Audius creator catalogue</span>
         </div>
         {loadingHome && artists.length === 0 ? (
           <div className="flex gap-4 overflow-hidden pb-2">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-44 w-32 shrink-0 animate-pulse rounded-2xl bg-white/[0.04]" />)}</div>
@@ -230,7 +240,7 @@ export function HomePage({ displayName, songs, player }: HomePageProps) {
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-indigo-300">Artist spotlight</p>
               <h3 className="truncate text-lg font-semibold">{selectedArtist.name}</h3>
-              <p className="text-[11px] text-slate-400">{formatCount(selectedArtist.listeners) || 'Popular on Last.fm'}</p>
+              <p className="text-[11px] text-slate-400">{formatCount(selectedArtist.listeners) || 'Audius creator'}</p>
             </div>
             <button type="button" onClick={() => setSelectedArtist(null)} className="rounded-lg px-3 py-2 text-xs text-slate-400 hover:bg-white/5 hover:text-white">Close</button>
           </div>
@@ -245,14 +255,14 @@ export function HomePage({ displayName, songs, player }: HomePageProps) {
       <section className="px-6 pb-8 sm:px-8">
         <div className="mb-4 flex items-center gap-2">
           <Radio className="h-4 w-4 text-cyan-300" />
-          <h2 className="text-lg font-semibold tracking-tight">Global Top Tracks</h2>
-          <span className="text-[10px] text-slate-500">Last.fm charts</span>
+          <h2 className="text-lg font-semibold tracking-tight">Most Added on AudioSphere</h2>
+          <span className="text-[10px] text-slate-500">Across community libraries</span>
         </div>
         {loadingHome && charts.length === 0 ? <div className="grid gap-3 sm:grid-cols-2">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-[76px] animate-pulse rounded-2xl bg-white/[0.04]" />)}</div>
           : charts.length ? <div className="grid gap-3 sm:grid-cols-2">{charts.map((track, i) => renderTrack(track, charts, i))}</div>
-          : <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] px-4 py-8 text-center text-xs text-slate-500"><Disc3 className="mx-auto mb-2 h-6 w-6 opacity-50" />No chart tracks available right now.</div>}
+          : <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] px-4 py-8 text-center text-xs text-slate-500"><Disc3 className="mx-auto mb-2 h-6 w-6 opacity-50" />No tracks have been added to shared AudioSphere libraries yet.</div>}
       </section>
-      <footer className="px-6 pb-6 text-center text-[10px] text-slate-600 sm:px-8">Music discovery data provided by <a href="https://www.last.fm/" target="_blank" rel="noreferrer" className="text-slate-400 underline decoration-white/20 underline-offset-2 hover:text-indigo-300">Last.fm</a>.</footer>
+      <footer className="px-6 pb-6 text-center text-[10px] text-slate-600 sm:px-8">Search powered by Audius and YouTube. AudioSphere rankings are based on saved tracks across user libraries.</footer>
     </div>
   );
 }

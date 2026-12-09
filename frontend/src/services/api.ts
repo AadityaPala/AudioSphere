@@ -247,25 +247,28 @@ function unwrapList(data: any, keys: string[]): any[] {
     return [];
 }
 
-function imageFromLastFm(value: any): string {
+function imageFromProvider(value: any): string {
     if (typeof value === 'string') return value;
     if (Array.isArray(value)) {
-        const preferred = [...value].reverse().find((item) => item?.['#text'] || item?.url);
-        return preferred?.['#text'] || preferred?.url || '';
+        const preferred = [...value].reverse().find((item) => item?.url || item?.['#text']);
+        return preferred?.url || preferred?.['#text'] || '';
     }
-    return value?.['#text'] || value?.url || '';
+    if (!value || typeof value !== 'object') return '';
+    return value['1000x1000'] || value['480x480'] || value['150x150'] ||
+        value.high?.url || value.medium?.url || value.default?.url || value.url || '';
 }
 
 function normalizeDiscoveryArtist(raw: any, index: number): DiscoveryArtist {
     const artist = asRecord(raw);
     const name = artist.name || artist.artist?.name || artist.artistName || 'Unknown artist';
+    const count = artist.listeners ?? artist.follower_count ?? artist.playcount;
     return {
-        id: String(artist.mbid || artist.id || name || index),
+        id: String(artist.id || name || index),
         name,
-        image: imageFromLastFm(artist.image || artist.images || artist.artwork || artist.imageUrl) ||
+        image: imageFromProvider(artist.image || artist.images || artist.artwork || artist.profile_picture || artist.imageUrl) ||
             'https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=600&auto=format&fit=crop&q=80',
-        listeners: artist.listeners?.toLocaleString?.() || artist.listeners || artist.playcount?.toLocaleString?.(),
-        url: artist.url,
+        listeners: count === undefined || count === null ? undefined : String(count),
+        url: artist.url || artist.permalink,
     };
 }
 
@@ -274,18 +277,22 @@ function normalizeDiscoveryTrack(raw: any, index: number, fallbackArtist?: strin
     const artist = typeof track.artist === 'string'
         ? track.artist
         : track.artist?.name || track.artistName || fallbackArtist || 'Unknown artist';
-    const title = track.name || track.title || track.trackName || 'Unknown track';
+    const title = track.title || track.name || track.trackName || 'Unknown track';
+    const album = typeof track.album === 'string'
+        ? track.album
+        : track.album?.title || track.album?.name || '';
+    const url = track.url || track.permalink || track.audiusUrl;
     return {
-        id: String(track.mbid || track.id || `${artist}-${title}-${index}`),
+        id: String(track.id || track.mbid || `${artist}-${title}-${index}`),
         title,
         artist,
-        album: track.album?.['#text'] || track.album?.title || track.album || '',
-        artwork: imageFromLastFm(track.image || track.album?.image || track.artwork || track.imageUrl || track.albumArtUrl) ||
+        album,
+        artwork: imageFromProvider(track.artwork || track.image || track.album?.image || track.imageUrl || track.albumArtUrl) ||
             'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&auto=format&fit=crop&q=80',
         duration: track.duration ? formatDiscoveryDuration(track.duration) : undefined,
-        listeners: track.listeners?.toLocaleString?.() || track.listeners,
-        url: track.url,
-        videoId: track.videoId || track.video_id || track.youtubeVideoId,
+        listeners: track.listeners === undefined || track.listeners === null ? undefined : String(track.listeners),
+        url,
+        videoId: track.videoId || track.video_id || track.youtubeVideoId || (typeof url === 'string' ? getYouTubeVideoId(url) : undefined) || undefined,
     };
 }
 
@@ -307,10 +314,18 @@ async function discoveryGet<T>(path: string): Promise<T> {
     return response.json() as Promise<T>;
 }
 
-/** Reads Last.fm discovery data from the Python service; library operations remain on the Java API. */
 export async function fetchDiscoveryCharts(limit = 12): Promise<DiscoveryTrack[]> {
-    const data = await discoveryGet<any>(`/discovery/tracks?limit=${limit}`);
-    const list = unwrapList(data, ['tracks', 'chart', 'toptracks']) ;
+    if (!BACKEND_URL) throw new Error('VITE_BACKEND_URL is not configured for AudioSphere charts.');
+    const baseUrl = BACKEND_URL.replace(/\/+$/, '');
+    const response = await fetch(`${baseUrl}/links/trending?limit=${limit}`, {
+        headers: getAuthHeaders(),
+    });
+    if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(`AudioSphere chart request failed (HTTP ${response.status}): ${detail || response.statusText}`);
+    }
+    const data = await response.json();
+    const list = unwrapList(data, ['tracks', 'items', 'results']);
     return list.map((item, index) => normalizeDiscoveryTrack(item, index));
 }
 
