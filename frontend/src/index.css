@@ -951,8 +951,10 @@ img, video, canvas { max-width: 100%; }
 }
 
 
-/* ── AudioSphere login card + circular artist fan-out ───────────── */
+/* ── AudioSphere equal-sized login + artist fan-out ──────────────── */
 .artist-photo-deck {
+  --deck-card-width: 31%;
+  --deck-card-height: 32.5%;
   position: relative;
   z-index: 10;
   width: 100%;
@@ -962,8 +964,8 @@ img, video, canvas { max-width: 100%; }
 .artist-photo-deck__stage {
   position: relative;
   isolation: isolate;
-  width: min(100%, 800px, calc(100dvh - 116px));
-  max-width: 800px;
+  width: min(100%, 840px, calc(100dvh - 100px));
+  max-width: 840px;
   aspect-ratio: 1 / 1;
   height: auto;
   margin: 0 auto;
@@ -986,20 +988,23 @@ img, video, canvas { max-width: 100%; }
   pointer-events: none;
 }
 
-/* Five cards with centers on one circle, separated by 72° each. */
+/* Every photo tile uses exactly the login card's width and height. */
+.artist-photo-satellite,
+.artist-photo-login-card {
+  width: var(--deck-card-width);
+  height: var(--deck-card-height);
+}
 .artist-photo-satellite {
   position: absolute;
   z-index: 2;
   top: 50%;
   left: 50%;
   display: block;
-  width: 18.75%;
-  height: 20%;
   overflow: hidden;
   min-width: 0;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, .18);
-  border-radius: 18px;
+  border-radius: 20px;
   background: #151827;
   box-shadow: 0 17px 38px rgba(0, 0, 0, .40);
   opacity: 0;
@@ -1017,30 +1022,30 @@ img, video, canvas { max-width: 100%; }
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 36.25% orbit radius; angles: -90°, -18°, 54°, 126°, 198°. */
+/* Five centers on one orbit, with a 72° angle between neighboring cards. */
 .artist-photo-satellite[data-slot="0"] {
   --orbit-left: 50%;
-  --orbit-top: 13.75%;
+  --orbit-top: 16.5%;
   --orbit-tilt: -7deg;
 }
 .artist-photo-satellite[data-slot="1"] {
-  --orbit-left: 84.603%;
-  --orbit-top: 38.75%;
+  --orbit-left: 81.87%;
+  --orbit-top: 39.65%;
   --orbit-tilt: 8deg;
 }
 .artist-photo-satellite[data-slot="2"] {
-  --orbit-left: 71.25%;
-  --orbit-top: 79.375%;
+  --orbit-left: 69.68%;
+  --orbit-top: 77.07%;
   --orbit-tilt: -7deg;
 }
 .artist-photo-satellite[data-slot="3"] {
-  --orbit-left: 28.75%;
-  --orbit-top: 79.375%;
+  --orbit-left: 30.32%;
+  --orbit-top: 77.07%;
   --orbit-tilt: 7deg;
 }
 .artist-photo-satellite[data-slot="4"] {
-  --orbit-left: 15.397%;
-  --orbit-top: 38.75%;
+  --orbit-left: 18.13%;
+  --orbit-top: 39.65%;
   --orbit-tilt: -8deg;
 }
 .artist-photo-deck__stage.is-expanded::before {
@@ -1105,12 +1110,12 @@ img, video, canvas { max-width: 100%; }
 }
 .artist-photo-satellite__name {
   position: absolute;
-  right: 9px;
-  bottom: 10px;
-  left: 9px;
+  right: 12px;
+  bottom: 13px;
+  left: 12px;
   overflow: hidden;
   color: #fff;
-  font-size: clamp(9px, 1.9vw, 12px);
+  font-size: clamp(12px, 1.7vw, 16px);
   font-weight: 750;
   letter-spacing: -.02em;
   line-height: 1.1;
@@ -1128,35 +1133,34 @@ img, video, canvas { max-width: 100%; }
 }
 .artist-photo-satellite__index {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 10px;
+  left: 10px;
   display: grid;
-  width: 22px;
-  height: 22px;
+  width: 25px;
+  height: 25px;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, .22);
-  border-radius: 7px;
+  border-radius: 8px;
   color: rgba(255, 255, 255, .92);
   background: rgba(5, 8, 18, .48);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
   backdrop-filter: blur(9px);
 }
 
-/* Central tile remains the real, interactive Google sign-in panel. */
+/* Central tile is the actual Google sign-in panel, same dimensions as photos. */
 .artist-photo-login-card {
   position: absolute;
   z-index: 4;
   top: 50%;
   left: 50%;
   display: flex;
-  width: min(390px, 48.75%);
-  min-height: min(328px, 41%);
+  min-width: 0;
   align-items: center;
   justify-content: center;
-  padding: 28px 30px;
+  padding: 14px 16px;
   border: 1px solid rgba(255, 255, 255, .17);
-  border-radius: 28px;
+  border-radius: 24px;
   background:
     radial-gradient(ellipse 90% 42% at 50% 0%, rgba(99, 102, 241, .14), transparent 100%),
     linear-gradient(155deg, rgba(29, 34, 54, .97), rgba(9, 12, 23, .985));
@@ -1191,12 +1195,12 @@ img, video, canvas { max-width: 100%; }
   width: 100%;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
 }
 .artist-photo-login-card__divider {
-  width: 64px;
+  width: 58px;
   height: 1px;
-  margin: 1px 0;
+  margin: 0;
   background: linear-gradient(90deg, transparent, rgba(165, 180, 252, .55), transparent);
 }
 .artist-photo-deck__credits {
@@ -1254,59 +1258,69 @@ img, video, canvas { max-width: 100%; }
 .artist-photo-deck__credits a:hover { color: #cffafe; }
 
 @media (max-width: 560px) {
+  .artist-photo-deck {
+    --deck-card-width: 35.7%;
+    --deck-card-height: 38.1%;
+  }
   .artist-photo-deck__stage {
-    width: 100%;
+    width: min(100%, 420px);
     max-width: 420px;
-    height: 520px;
-    min-height: 520px;
-    aspect-ratio: auto;
+    aspect-ratio: 1 / 1;
   }
-  .artist-photo-login-card {
-    width: min(310px, calc(100% - 38px));
-    min-height: 280px;
-    padding: 22px 18px;
-  }
-  .artist-photo-login-card__content { gap: 15px; }
   .artist-photo-satellite {
-    width: 17%;
-    height: 18%;
-    border-radius: 13px;
+    border-radius: 16px;
   }
-  /* Same 72° spacing on a 145px circular orbit on phones. */
+  /* Compact-screen orbit uses the same five 72° positions. */
   .artist-photo-satellite[data-slot="0"] {
     --orbit-left: 50%;
-    --orbit-top: calc(50% - 145px);
+    --orbit-top: 19%;
   }
   .artist-photo-satellite[data-slot="1"] {
-    --orbit-left: calc(50% + 137.83px);
-    --orbit-top: calc(50% - 44.82px);
+    --orbit-left: 79.48%;
+    --orbit-top: 40.43%;
   }
   .artist-photo-satellite[data-slot="2"] {
-    --orbit-left: calc(50% + 85.03px);
-    --orbit-top: calc(50% + 117.27px);
+    --orbit-left: 68.22%;
+    --orbit-top: 75.05%;
   }
   .artist-photo-satellite[data-slot="3"] {
-    --orbit-left: calc(50% - 85.03px);
-    --orbit-top: calc(50% + 117.27px);
+    --orbit-left: 31.78%;
+    --orbit-top: 75.05%;
   }
   .artist-photo-satellite[data-slot="4"] {
-    --orbit-left: calc(50% - 137.83px);
-    --orbit-top: calc(50% - 44.82px);
+    --orbit-left: 20.52%;
+    --orbit-top: 40.43%;
   }
   .artist-photo-satellite__name {
-    right: 5px;
-    bottom: 7px;
-    left: 6px;
+    right: 6px;
+    bottom: 8px;
+    left: 7px;
     font-size: 9px;
   }
   .artist-photo-satellite__index {
-    top: 5px;
-    left: 5px;
-    width: 18px;
-    height: 18px;
+    top: 6px;
+    left: 6px;
+    width: 19px;
+    height: 19px;
     border-radius: 6px;
     font-size: 7px;
   }
+  .artist-photo-login-card {
+    padding: 8px 10px;
+    border-radius: 17px;
+  }
+  .artist-photo-login-card__content {
+    width: 152%;
+    gap: 4px;
+    transform: scale(.66);
+  }
+  .artist-photo-login-card__divider { width: 45px; }
+  #google-btn-container {
+    min-height: 28px !important;
+    transform: scale(.66);
+    transform-origin: center;
+  }
+  .artist-photo-deck__credits { margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .artist-photo-deck__stage::before,
