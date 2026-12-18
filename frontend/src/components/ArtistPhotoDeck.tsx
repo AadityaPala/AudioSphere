@@ -10,64 +10,40 @@ import {
 interface Artist {
   name: string;
   image: string;
-  fileName: string;
   position: string;
-  fileUrl: string;
-  author: string;
-  license: string;
-  licenseUrl: string;
+  source: string;
 }
 
 const artists: Artist[] = [
   {
     name: 'Taylor Swift',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Taylor_Swift_%2835428396431%29.jpg/768px-Taylor_Swift_%2835428396431%29.jpg',
-    fileName: 'Taylor Swift (35428396431).jpg',
+    image: 'https://images.universal-music.de/img/assets/621/621712/991/720/pressebild-the-life-of-a-showgirl-2025.jpg',
     position: '50% 24%',
-    fileUrl: 'https://commons.wikimedia.org/wiki/File:Taylor_Swift_(35428396431).jpg',
-    author: 'nathanmac87',
-    license: 'CC BY 2.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    source: 'https://www.universal-music.de/taylorswift/fotos',
   },
   {
     name: 'Justin Bieber',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Justin_Bieber_2011.jpg/768px-Justin_Bieber_2011.jpg',
-    fileName: 'Justin Bieber 2011.jpg',
+    image: 'https://www.universal-music.de/justinbieber/fotos',
     position: '50% 24%',
-    fileUrl: 'https://commons.wikimedia.org/wiki/File:Justin_Bieber_2011.jpg',
-    author: 'Adam Sundana',
-    license: 'CC BY-SA 2.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+    source: 'https://www.universal-music.de/justinbieber/fotos',
   },
   {
     name: 'Billie Eilish',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Billie_Eilish_2019_by_Glenn_Francis.jpg/768px-Billie_Eilish_2019_by_Glenn_Francis.jpg',
-    fileName: 'Billie Eilish 2019 by Glenn Francis.jpg',
+    image: 'https://images.universal-music.de/img/assets/592/592006/991/720/billie-eilish-2024.jpg',
     position: '50% 23%',
-    fileUrl: 'https://commons.wikimedia.org/wiki/File:Billie_Eilish_2019_by_Glenn_Francis.jpg',
-    author: 'Glenn Francis (Toglenn)',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    source: 'https://www.universal-music.de/billie-eilish/fotos',
   },
   {
     name: 'The Weeknd',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/The_Weeknd_Portrait_by_Brian_Ziff.jpg/768px-The_Weeknd_Portrait_by_Brian_Ziff.jpg',
-    fileName: 'The Weeknd Portrait by Brian Ziff.jpg',
+    image: 'https://www.republicrecords.com/cdn/shop/files/TheWeeknd-Edit.jpg?v=1746649811&width=2752',
     position: '50% 27%',
-    fileUrl: 'https://commons.wikimedia.org/wiki/File:The_Weeknd_Portrait_by_Brian_Ziff.jpg',
-    author: 'Brian Ziff',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    source: 'https://www.republicrecords.com/',
   },
   {
     name: 'Dua Lipa',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Dua_Lipa.jpg/768px-Dua_Lipa.jpg',
-    fileName: 'Dua Lipa.jpg',
+    image: 'https://press.warnerrecords.com/sites/g/files/g2000014901/files/styles/artist_detail/public/2024-03/RO_DL_DSP_RGB_ntxt_0.jpg?itok=l0cbtfGa',
     position: '50% 21%',
-    fileUrl: 'https://commons.wikimedia.org/wiki/File:Dua_Lipa.jpg',
-    author: 'Warner Music New Zealand',
-    license: 'CC BY 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+    source: 'https://press.warnerrecords.com/dualipa',
   },
 ];
 
@@ -77,65 +53,6 @@ interface ArtistPhotoDeckProps {
 
 export function ArtistPhotoDeck({ children }: ArtistPhotoDeckProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [artistImages, setArtistImages] = useState<Record<string, string>>({});
-
-  // Resolve the actual Commons thumbnail URLs in one batched request.
-  // The cards are collapsed on first render, so eager image loading avoids
-  // lazy-load heuristics skipping elements with visibility:hidden.
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const loadArtistImages = async () => {
-      const params = new URLSearchParams({
-        action: 'query',
-        format: 'json',
-        prop: 'imageinfo',
-        titles: artists.map((artist) => `File:${artist.fileName}`).join('|'),
-        iiprop: 'url',
-        iiurlwidth: '800',
-        origin: '*',
-      });
-
-      const response = await fetch(
-        `https://commons.wikimedia.org/w/api.php?${params.toString()}`,
-        { signal: controller.signal, cache: 'force-cache' },
-      );
-      if (!response.ok) {
-        throw new Error(`Wikimedia Commons returned HTTP ${response.status}`);
-      }
-
-      const data = await response.json();
-      const pages = Object.values(data?.query?.pages ?? {}) as Array<{
-        title?: string;
-        imageinfo?: Array<{ thumburl?: string; url?: string }>;
-      }>;
-      const normalizeTitle = (value: string) =>
-        value.replace(/^File:/i, '').replace(/_/g, ' ').trim().toLowerCase();
-      const resolvedImages: Record<string, string> = {};
-
-      for (const page of pages) {
-        const imageUrl = page.imageinfo?.[0]?.thumburl || page.imageinfo?.[0]?.url;
-        if (!page.title || !imageUrl) continue;
-
-        const matchedArtist = artists.find(
-          (artist) => normalizeTitle(artist.fileName) === normalizeTitle(page.title || ''),
-        );
-        if (matchedArtist) resolvedImages[matchedArtist.name] = imageUrl;
-      }
-
-      if (Object.keys(resolvedImages).length) {
-        setArtistImages(resolvedImages);
-      }
-    };
-
-    void loadArtistImages().catch((error: unknown) => {
-      if (controller.signal.aborted) return;
-      console.warn('[AudioSphere] Featured artist artwork lookup failed:', error);
-    });
-
-    return () => controller.abort();
-  }, []);
-
   const handleLoginCardEnter = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.pointerType === 'mouse') setIsExpanded(true);
   };
@@ -192,18 +109,12 @@ export function ArtistPhotoDeck({ children }: ArtistPhotoDeckProps) {
             style={{ '--artist-focus': artist.position } as CSSProperties}
           >
             <img
-              src={artistImages[artist.name] || artist.image}
+              src={artist.image}
               alt={artist.name}
               loading="eager"
               fetchPriority="low"
               decoding="async"
               draggable={false}
-              onError={(event) => {
-                const image = event.currentTarget;
-                if (image.dataset.fallbackApplied === 'true') return;
-                image.dataset.fallbackApplied = 'true';
-                image.src = 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=800&auto=format&fit=crop&q=80';
-              }}
             />
             <span className="artist-photo-satellite__shade" aria-hidden="true" />
             <span className="artist-photo-satellite__name">{artist.name}</span>
@@ -219,9 +130,8 @@ export function ArtistPhotoDeck({ children }: ArtistPhotoDeckProps) {
         <ul>
           {artists.map((artist) => (
             <li key={artist.name}>
-              <span>{artist.name} — {artist.author}</span>
-              <a href={artist.fileUrl} target="_blank" rel="noreferrer">Source</a>
-              <a href={artist.licenseUrl} target="_blank" rel="noreferrer">{artist.license}</a>
+              <span>{artist.name} — official label artwork</span>
+              <a href={artist.source} target="_blank" rel="noreferrer">Official source</a>
             </li>
           ))}
         </ul>
