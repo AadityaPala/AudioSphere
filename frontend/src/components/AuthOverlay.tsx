@@ -22,9 +22,7 @@ export function AuthOverlay({ token }: AuthOverlayProps) {
 
   return (
     <div
-      className={\`absolute inset-0 z-[60] flex items-center justify-center overflow-x-hidden overflow-y-auto bg-black/70 px-3 py-5 backdrop-blur-3xl transition-opacity duration-500 ease-in-out sm:px-6 sm:py-8 \${
-        token ? 'opacity-0' : 'opacity-100'
-      }\`}
+      className={"absolute inset-0 z-[60] flex items-center justify-center overflow-x-hidden overflow-y-auto bg-black/70 px-3 py-5 backdrop-blur-3xl transition-opacity duration-500 ease-in-out sm:px-6 sm:py-8 " + (token ? 'opacity-0' : 'opacity-100')}
     >
       {/* Interactive particle background — login page only */}
       <ParticleBackground />
