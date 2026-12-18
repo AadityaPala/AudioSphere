@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
-import { Home as HomeIcon, Disc3, Video, VideoOff } from 'lucide-react';
+import { Home as HomeIcon, Disc3, Video, VideoOff, Library as LibraryIcon, PanelRight } from 'lucide-react';
 import { AuthOverlay } from './components/AuthOverlay';
 import { Sidebar } from './components/Sidebar';
 import { PlayerView } from './components/PlayerView';
@@ -37,13 +37,17 @@ export default function App() {
   const [recommendationsLoading, setRecommendationsLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [view, setView] = useState<View>(() => localStorage.getItem('audiosphere-view') === 'home' ? 'home' : 'player');
   const [addingTrackId, setAddingTrackId] = useState<string | null>(null);
   const [undoNotice, setUndoNotice] = useState<{ message: string; undo: () => Promise<void> } | null>(null);
-  const [videoVisible, setVideoVisible] = useState(
-    () => localStorage.getItem('audiosphere-video-visible') !== 'false'
-  );
+  const [videoVisible, setVideoVisible] = useState(() => {
+    const savedPreference = localStorage.getItem('audiosphere-video-visible');
+    return savedPreference === null
+      ? !window.matchMedia('(max-width: 767px)').matches
+      : savedPreference !== 'false';
+  });
 
   const toggleVideoVisibility = () => {
     const next = !videoVisible;
@@ -247,9 +251,9 @@ export default function App() {
       {/* Persistent YouTube host: keep mounted across view changes while playback is active. */}
       {/* Keep the iframe mounted in both visible and hidden modes so audio playback continues. */}
       <div
-        className="fixed bottom-4 right-4 z-[60] w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl transition-opacity duration-200"
-        style={{ opacity: videoVisible ? 1 : 0, pointerEvents: videoVisible ? 'auto' : 'none' }}
-        aria-hidden={!videoVisible}
+        className="video-preview fixed bottom-4 right-4 z-[60] w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl transition-opacity duration-200"
+        style={{ opacity: videoVisible && !libraryOpen && !drawerOpen ? 1 : 0, pointerEvents: videoVisible && !libraryOpen && !drawerOpen ? 'auto' : 'none' }}
+        aria-hidden={!videoVisible || libraryOpen || drawerOpen}
       >
         <div className="flex items-center justify-between border-b border-white/10 px-3 py-2">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-300">YouTube Player</span>
@@ -263,42 +267,63 @@ export default function App() {
       <AuthOverlay token={token} />
 
       {token && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 px-3 pt-3 pb-1 sm:px-4 sm:pt-4">
-          <button
-            onClick={() => setView('home')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all duration-300 ${
-              view === 'home'
-                ? 'bg-indigo-500/20 border-indigo-400/40 text-indigo-100'
-                : 'bg-white/[0.04] border-white/[0.06] text-slate-400 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <HomeIcon className="w-3.5 h-3.5" /> Home
-          </button>
-          <button
-            type="button"
-            onClick={toggleVideoVisibility}
-            aria-pressed={videoVisible}
-            aria-label={videoVisible ? 'Hide video' : 'Show video'}
-            title={videoVisible ? 'Hide video' : 'Show video'}
-            className="flex items-center gap-1.5 rounded-xl border border-white/[0.06] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300 transition-all duration-300 hover:bg-white/10 hover:text-white"
-          >
-            {videoVisible ? <VideoOff className="h-3.5 w-3.5" /> : <Video className="h-3.5 w-3.5" />}
-            {videoVisible ? 'Hide video' : 'Show video'}
-          </button>
-          <button
-            onClick={() => setView('player')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all duration-300 ${
-              view === 'player'
-                ? 'bg-indigo-500/20 border-indigo-400/40 text-indigo-100'
-                : 'bg-white/[0.04] border-white/[0.06] text-slate-400 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <Disc3 className="w-3.5 h-3.5" /> Now Playing
-          </button>
-          <div className="ml-auto">
+        <header className="app-toolbar relative z-30 flex w-full shrink-0 items-center gap-2 px-2.5 py-2 sm:px-4 sm:py-3">
+          <nav aria-label="Main navigation" className="flex min-w-0 items-center gap-1 rounded-2xl border border-white/10 bg-white/[0.035] p-1 backdrop-blur-xl">
+            <button
+              type="button"
+              onClick={() => { setView('home'); setLibraryOpen(false); }}
+              aria-current={view === 'home' ? 'page' : undefined}
+              className={`flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-xl px-2.5 sm:px-3 text-xs font-semibold transition-colors ${
+                view === 'home'
+                  ? 'border border-indigo-300/20 bg-indigo-400/15 text-indigo-100 shadow-inner shadow-indigo-400/5'
+                  : 'border border-transparent text-slate-400 hover:bg-white/[0.06] hover:text-white'
+              }`}
+            >
+              <HomeIcon className="h-4 w-4 shrink-0" />
+              <span className="hidden min-[380px]:inline">Home</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setView('player'); setLibraryOpen(false); }}
+              aria-current={view === 'player' ? 'page' : undefined}
+              className={`flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-xl px-2.5 sm:px-3 text-xs font-semibold transition-colors ${
+                view === 'player'
+                  ? 'border border-indigo-300/20 bg-indigo-400/15 text-indigo-100 shadow-inner shadow-indigo-400/5'
+                  : 'border border-transparent text-slate-400 hover:bg-white/[0.06] hover:text-white'
+              }`}
+            >
+              <Disc3 className="h-4 w-4 shrink-0" />
+              <span className="hidden min-[380px]:inline">Now Playing</span>
+            </button>
+          </nav>
+
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {view === 'player' && (
+              <button
+                type="button"
+                onClick={() => setLibraryOpen(true)}
+                aria-label="Open your library"
+                title="Your library"
+                className="flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-2.5 text-xs font-medium text-slate-300 transition hover:border-indigo-300/25 hover:bg-indigo-400/10 hover:text-white xl:hidden"
+              >
+                <LibraryIcon className="h-4 w-4" />
+                <span className="hidden sm:inline">Library</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={toggleVideoVisibility}
+              aria-pressed={videoVisible}
+              aria-label={videoVisible ? 'Hide video' : 'Show video'}
+              title={videoVisible ? 'Hide video' : 'Show video'}
+              className="flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-2.5 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+            >
+              {videoVisible ? <VideoOff className="h-4 w-4" /> : <Video className="h-4 w-4" />}
+              <span className="hidden sm:inline">{videoVisible ? 'Hide video' : 'Show video'}</span>
+            </button>
             <ProfileDropdown displayName={onboarding.displayName} onLogout={handleSignOutRequest} />
           </div>
-        </div>
+        </header>
       )}
 
       {token && (
@@ -359,8 +384,11 @@ export default function App() {
             </Group>
           </div>
 
-          {/* Mobile / tablet layout: stacked flex, drawer for info */}
-          <div className="xl:hidden flex flex-1 min-h-0 min-w-0 w-full gap-2 sm:gap-3 p-2 sm:p-3" style={{ display: view === 'player' ? undefined : 'none' }}>
+          {/* Tablet and mobile: one focused player canvas, with library/details in drawers. */}
+          <div
+            className="xl:hidden relative flex flex-1 min-h-0 min-w-0 w-full p-2 sm:p-3"
+            style={{ display: view === 'player' ? undefined : 'none' }}
+          >
             <Sidebar
               songs={player.songs}
               queueMode={player.mode}
@@ -377,8 +405,22 @@ export default function App() {
               recommendations={recommendations}
               recommendationsLoading={recommendationsLoading}
               onRefreshRecommendations={() => void refreshRecommendations(player.enriched?.genre)}
+              isOpen={libraryOpen}
+              onOpenChange={setLibraryOpen}
+              showMobileToggle={false}
             />
-            <PlayerView player={player} onOpenInfo={() => setDrawerOpen(true)} />
+            <main className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.018] shadow-2xl">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open track details and lyrics"
+                className="absolute right-3 top-3 z-20 inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/10 bg-[#101426]/85 px-3 text-xs font-semibold text-slate-200 shadow-lg backdrop-blur-xl transition hover:border-indigo-300/30 hover:bg-indigo-500/15 hover:text-white"
+              >
+                <PanelRight className="h-4 w-4" />
+                <span className="hidden min-[380px]:inline">Details</span>
+              </button>
+              <PlayerView player={player} onOpenInfo={() => setDrawerOpen(true)} className="h-full min-h-0 w-full pt-10" />
+            </main>
           </div>
 
           {/* Mobile slide-out drawer for Discover panel */}

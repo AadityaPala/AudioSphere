@@ -202,7 +202,7 @@ export function HomePage({ displayName, songs, player, active, onAddTrack, addin
     return (
       <div key={track.id} className={`group flex items-center gap-3 rounded-2xl border p-3 transition-all ${isCurrent && player.isPlaying ? 'border-cyan-400/30 bg-cyan-400/[0.07]' : 'border-white/[0.06] bg-white/[0.025] hover:bg-white/[0.06] hover:border-indigo-400/20'}`}>
         <span className="w-5 shrink-0 text-center text-[11px] font-mono text-slate-500">{index + 1}</span>
-        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-white/5">
+        <div className="relative h-10 w-10 sm:h-12 sm:w-12 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-white/5">
           <img src={track.artwork} alt="" loading="lazy" className="h-full w-full object-cover" />
           <div className="absolute inset-0 grid place-items-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
             <Play className="h-4 w-4 fill-current text-white" />
@@ -220,7 +220,7 @@ export function HomePage({ displayName, songs, player, active, onAddTrack, addin
             onClick={() => void playDiscovery(track, queue)}
             disabled={playingTrackId !== null}
             aria-label={`Play ${track.title}`}
-            className="grid h-9 w-9 place-items-center rounded-full border border-indigo-400/20 bg-indigo-500/15 text-indigo-100 transition hover:bg-indigo-500/30 disabled:cursor-wait disabled:opacity-60"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-indigo-400/20 bg-indigo-500/15 text-indigo-100 transition hover:bg-indigo-500/30 disabled:cursor-wait disabled:opacity-60"
           >
             {playingTrackId === track.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
           </button>
@@ -230,7 +230,7 @@ export function HomePage({ displayName, songs, player, active, onAddTrack, addin
             disabled={isSaved || addingTrackId === track.id}
             title={isSaved ? 'Already in your library' : 'Add to your library'}
             aria-label={isSaved ? `${track.title} is in your library` : `Add ${track.title} to your library`}
-            className={`grid h-9 w-9 place-items-center rounded-full border transition disabled:cursor-default disabled:opacity-70 ${isSaved ? "border-emerald-400/20 bg-emerald-500/10 text-emerald-200" : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-cyan-300/30 hover:bg-cyan-400/10 hover:text-cyan-100"}`}
+            className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border transition disabled:cursor-default disabled:opacity-70 ${isSaved ? "border-emerald-400/20 bg-emerald-500/10 text-emerald-200" : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-cyan-300/30 hover:bg-cyan-400/10 hover:text-cyan-100"}`}
           >
             {addingTrackId === track.id ? <Loader2 className="h-4 w-4 animate-spin" /> : isSaved ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           </button>
@@ -240,8 +240,8 @@ export function HomePage({ displayName, songs, player, active, onAddTrack, addin
   };
 
   return (
-    <div ref={scrollRef} className="flex h-full min-h-0 flex-col overflow-y-auto custom-scrollbar">
-      <section className="relative px-6 pb-6 pt-8 sm:px-8">
+    <div ref={scrollRef} className="home-page flex h-full min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain custom-scrollbar">
+      <section className="relative px-4 sm:px-6 lg:px-8 pb-6 pt-8 sm:px-6 lg:px-8">
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl">
           <div className="absolute -top-20 left-1/4 h-48 w-72 rounded-full bg-blue-500/20 blur-[90px]" />
           <div className="absolute -top-10 right-1/4 h-40 w-64 rounded-full bg-indigo-500/20 blur-[90px]" />
@@ -259,7 +259,7 @@ export function HomePage({ displayName, songs, player, active, onAddTrack, addin
         {error && <p role="status" className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-xs text-amber-200">{error}</p>}
       </section>
 
-      <section className="px-6 pb-6 sm:px-8">
+      <section className="px-4 sm:px-6 lg:px-8 pb-6 sm:px-6 lg:px-8">
         <form onSubmit={runSearch} className="flex max-w-2xl gap-2">
           <div className="relative min-w-0 flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -277,19 +277,19 @@ export function HomePage({ displayName, songs, player, active, onAddTrack, addin
         )}
       </section>
 
-      <section className="px-6 pb-7 sm:px-8">
+      <section className="px-4 sm:px-6 lg:px-8 pb-7 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-center gap-2">
           <Users className="h-4 w-4 text-indigo-300" />
           <h2 className="text-lg font-semibold tracking-tight">Popular Artists</h2>
           <span className="text-[10px] text-slate-500">Audius creator catalogue</span>
         </div>
         {loadingHome && artists.length === 0 ? (
-          <div className="flex gap-4 overflow-hidden pb-2">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-44 w-32 shrink-0 animate-pulse rounded-2xl bg-white/[0.04]" />)}</div>
+          <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 pb-2">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-square w-full animate-pulse rounded-2xl bg-white/[0.04]" />)}</div>
         ) : artists.length ? (
-          <div className="flex snap-x gap-4 overflow-x-auto px-1 pb-3 custom-scrollbar">
+          <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 pb-3">
             {artists.map((artist) => (
-              <button key={artist.id} type="button" onClick={() => void openArtist(artist)} className={`group w-32 shrink-0 snap-start rounded-2xl border p-2 text-left transition-all sm:w-36 ${selectedArtist?.id === artist.id ? 'border-indigo-400/50 bg-indigo-500/10' : 'border-white/[0.06] bg-white/[0.025] hover:border-indigo-400/30 hover:bg-white/[0.06]'}`}>
-                <div className="relative aspect-square overflow-hidden rounded-xl bg-white/5">
+              <button key={artist.id} type="button" onClick={() => void openArtist(artist)} className={`group min-w-0 rounded-2xl border p-2 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${selectedArtist?.id === artist.id ? 'border-indigo-400/50 bg-indigo-500/10' : 'border-white/[0.06] bg-white/[0.025] hover:border-indigo-400/30 hover:bg-white/[0.06]'}`}>
+                <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-white/5">
                   <img src={artist.image} alt={artist.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-60" />
                   <span className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-indigo-500 text-white opacity-0 shadow-lg transition group-hover:opacity-100"><Play className="ml-0.5 h-3.5 w-3.5 fill-current" /></span>
@@ -303,7 +303,7 @@ export function HomePage({ displayName, songs, player, active, onAddTrack, addin
       </section>
 
       {selectedArtist && (
-        <section className="mx-6 mb-7 rounded-3xl border border-indigo-400/20 bg-indigo-500/[0.045] p-4 sm:mx-8 sm:p-5">
+        <section className="mx-4 sm:mx-6 lg:mx-8 mb-7 rounded-3xl border border-indigo-400/20 bg-indigo-500/[0.045] p-4 sm:mx-8 sm:p-5">
           <div className="mb-4 flex items-center gap-3">
             <img src={selectedArtist.image} alt="" className="h-14 w-14 rounded-2xl object-cover" />
             <div className="min-w-0 flex-1">
@@ -321,7 +321,7 @@ export function HomePage({ displayName, songs, player, active, onAddTrack, addin
         </section>
       )}
 
-      <section className="px-6 pb-8 sm:px-8">
+      <section className="px-4 sm:px-6 lg:px-8 pb-8 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-center gap-2">
           <Radio className="h-4 w-4 text-cyan-300" />
           <h2 className="text-lg font-semibold tracking-tight">Most Added on AudioSphere</h2>
@@ -331,7 +331,7 @@ export function HomePage({ displayName, songs, player, active, onAddTrack, addin
           : charts.length ? <div className="grid gap-3 sm:grid-cols-2">{charts.map((track, i) => renderTrack(track, charts, i))}</div>
           : <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] px-4 py-8 text-center text-xs text-slate-500"><Disc3 className="mx-auto mb-2 h-6 w-6 opacity-50" />No tracks have been added to shared AudioSphere libraries yet.</div>}
       </section>
-      <footer className="px-6 pb-6 text-center text-[10px] text-slate-600 sm:px-8">Search powered by Audius and YouTube. AudioSphere rankings are based on saved tracks across user libraries.</footer>
+      <footer className="px-4 sm:px-6 lg:px-8 pb-6 text-center text-[10px] text-slate-600 sm:px-6 lg:px-8">Search powered by Audius and YouTube. AudioSphere rankings are based on saved tracks across user libraries.</footer>
     </div>
   );
 }

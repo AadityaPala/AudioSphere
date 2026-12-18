@@ -23,11 +23,16 @@ interface SidebarProps {
   recommendations?: Recommendation[];
   recommendationsLoading?: boolean;
   onRefreshRecommendations?: () => void;
+  isOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  showMobileToggle?: boolean;
 }
 
-export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, displayName = null, currentTrackUrl = null, currentTrack = null, onPlayCurrent, onSaveCurrent, isPlaying = false, className = '', recommendations = [], recommendationsLoading = false, onRefreshRecommendations }: SidebarProps) {
+export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, displayName = null, currentTrackUrl = null, currentTrack = null, onPlayCurrent, onSaveCurrent, isPlaying = false, className = '', recommendations = [], recommendationsLoading = false, onRefreshRecommendations, isOpen: controlledIsOpen, onOpenChange, showMobileToggle = true }: SidebarProps) {
   const [inputUrl, setInputUrl] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalIsOpen, setInternalIsOpen] = useState(false);
+  const isOpen = controlledIsOpen ?? internalIsOpen;
+  const setIsOpen = onOpenChange ?? setInternalIsOpen;
   const [activeTab, setActiveTab] = useState<'library' | 'recommendations'>('library');
   const previewRef = useRef<HTMLAudioElement | null>(null);
   const scrollRef = useScrollRestore('library', songs.length >= 0);
@@ -42,23 +47,26 @@ export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, d
 
   return (
     <>
-      {/* Mobile Toggle Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="xl:hidden fixed top-3 left-3 z-50 grid place-items-center w-10 h-10 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-xl shadow-2xl text-white active:scale-90 transition-all duration-300"
-        aria-label="Toggle menu"
-      >
-        {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-      </button>
+      {showMobileToggle && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="xl:hidden fixed bottom-5 left-4 z-50 grid h-11 w-11 place-items-center rounded-2xl border border-white/15 bg-[#101426]/90 text-white shadow-2xl backdrop-blur-xl transition hover:bg-indigo-500/20 active:scale-95"
+          aria-label={isOpen ? "Close library" : "Open library"}
+          aria-expanded={isOpen}
+        >
+          {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      )}
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed xl:relative top-0 left-0 z-40 h-full w-[min(21rem,calc(100vw-2.5rem))] xl:w-full shrink-0 flex flex-col bg-black/30 xl:bg-white/[0.03] backdrop-blur-2xl border border-white/[0.1] xl:rounded-3xl p-3 sm:p-4 shadow-2xl transition-transform duration-300 ease-out ${
+        className={`fixed inset-y-0 left-0 z-50 h-[100dvh] w-[min(22rem,calc(100vw-2rem))] shrink-0 flex flex-col bg-[#0b0e1a]/95 backdrop-blur-2xl border-r border-white/[0.1] p-4 shadow-2xl transition-transform duration-300 ease-out xl:relative xl:inset-auto xl:z-auto xl:h-full xl:w-full xl:rounded-3xl xl:border xl:bg-white/[0.03] ${
           isOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'
         } ${className}`}
       >
         {/* Brand + Avatar */}
-        <div className="flex items-center justify-between pl-12 xl:pl-0 pb-4 border-b border-white/10">
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
           <div className="flex items-center gap-2 min-w-0">
             <div className="grid place-items-center w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/30 shrink-0">
               <Music className="w-4 h-4 text-white" />
@@ -71,6 +79,11 @@ export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, d
             <div className="flex items-center gap-2 px-1.5 py-1 rounded-full bg-white/[0.06] border border-white/10">
               <UserAvatar name={displayName} size={24} />
             </div>
+            {onOpenChange && (
+              <button type="button" onClick={() => setIsOpen(false)} aria-label="Close library" className="xl:hidden grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 hover:bg-white/10 hover:text-white">
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -130,8 +143,8 @@ export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, d
                   role="button"
                   tabIndex={0}
                   aria-label={`Play ${song.title}`}
-                  onClick={() => handlePlay(song.url)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handlePlay(song.url); } }}
+                  onClick={() => { handlePlay(song.url); setIsOpen(false); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handlePlay(song.url); setIsOpen(false); } }}
                   className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-lg"
                 >
                   <span className="text-[11px] font-mono text-slate-500 w-4 shrink-0 whitespace-nowrap">{i + 1}</span>
@@ -190,7 +203,7 @@ export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, d
       {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 xl:hidden"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm xl:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
