@@ -45,7 +45,7 @@ export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, d
       {/* Mobile Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed top-3 left-3 z-50 grid place-items-center w-10 h-10 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-xl shadow-2xl text-white active:scale-90 transition-all duration-300"
+        className="xl:hidden fixed top-3 left-3 z-50 grid place-items-center w-10 h-10 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-xl shadow-2xl text-white active:scale-90 transition-all duration-300"
         aria-label="Toggle menu"
       >
         {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -53,12 +53,12 @@ export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, d
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed lg:relative top-0 left-0 z-40 h-full w-80 lg:w-full shrink-0 flex flex-col bg-black/30 lg:bg-white/[0.03] backdrop-blur-2xl border border-white/[0.1] lg:rounded-3xl p-4 shadow-2xl transition-transform duration-300 ease-out ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`fixed xl:relative top-0 left-0 z-40 h-full w-[min(21rem,calc(100vw-2.5rem))] xl:w-full shrink-0 flex flex-col bg-black/30 xl:bg-white/[0.03] backdrop-blur-2xl border border-white/[0.1] xl:rounded-3xl p-3 sm:p-4 shadow-2xl transition-transform duration-300 ease-out ${
+          isOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'
         } ${className}`}
       >
         {/* Brand + Avatar */}
-        <div className="flex items-center justify-between pl-12 lg:pl-0 pb-4 border-b border-white/10">
+        <div className="flex items-center justify-between pl-12 xl:pl-0 pb-4 border-b border-white/10">
           <div className="flex items-center gap-2 min-w-0">
             <div className="grid place-items-center w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/30 shrink-0">
               <Music className="w-4 h-4 text-white" />
@@ -140,7 +140,7 @@ export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, d
                 </div>
                 <button
                   onClick={() => handleRemove(song.url)}
-                  className="shrink-0 p-1.5 text-slate-500 hover:text-red-300 hover:bg-white/5 rounded-lg transition-all duration-300 opacity-100 lg:opacity-0 group-hover:opacity-100"
+                  className="shrink-0 p-1.5 text-slate-500 hover:text-red-300 hover:bg-white/5 rounded-lg transition-all duration-300 opacity-100 xl:opacity-0 group-hover:opacity-100"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -190,7 +190,7 @@ export function Sidebar({ songs, handleAdd, handleRemove, handlePlay, loading, d
       {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 lg:hidden"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 xl:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
