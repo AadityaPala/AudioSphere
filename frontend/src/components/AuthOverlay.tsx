@@ -40,7 +40,7 @@ export function AuthOverlay({ token }: AuthOverlayProps) {
           </div>
 
           <div className="text-center">
-            <h1 className="text-[24px] font-bold tracking-tight text-white sm:text-[26px]">
+            <h1 className="text-[clamp(18px,1.35vw,22px)] font-bold tracking-tight text-white">
               Audio<span className="text-indigo-300">Sphere</span>
             </h1>
             <p className="mt-1 max-w-[260px] text-[10px] leading-relaxed text-slate-400">

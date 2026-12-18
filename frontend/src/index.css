@@ -415,8 +415,8 @@ input[type=range]::-webkit-slider-thumb:hover {
   justify-content: center;
   gap: 1.8cqw;
   color: #9ba6bf;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 2.5cqw;
+  font-family: inherit;
+  font-size: 2.2cqw;
   font-weight: 600;
   letter-spacing: .34cqw;
   line-height: 1;
@@ -466,8 +466,8 @@ input[type=range]::-webkit-slider-thumb:hover {
   margin: 0;
   overflow: hidden;
   color: #f8faff;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(17px, 5.4cqw, 32px);
+  font-family: inherit;
+  font-size: clamp(15px, 4.7cqw, 27px);
   font-weight: 750;
   letter-spacing: -.035em;
   line-height: 1.08;
@@ -481,8 +481,8 @@ input[type=range]::-webkit-slider-thumb:hover {
   margin: 1.5cqw 0 0;
   overflow: hidden;
   color: #9ca8c1;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 2.65cqw;
+  font-family: inherit;
+  font-size: 2.3cqw;
   font-weight: 450;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -722,8 +722,8 @@ input[type=range]::-webkit-slider-thumb:hover {
   border-radius: 999px;
   color: #b9c4db;
   background: rgba(255, 255, 255, .045);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 2cqw;
+  font-family: inherit;
+  font-size: 1.8cqw;
   white-space: nowrap;
   cursor: pointer;
   transition: color .18s ease, background .18s ease, border-color .18s ease;
@@ -829,7 +829,11 @@ input[type=range]::-webkit-slider-thumb:hover {
 /* ── Responsive application system ───────────────────────────────── */
 :root {
   color-scheme: dark;
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(14px, calc(10px + 0.3vw), 16px);
   font-synthesis: none;
+  font-optical-sizing: auto;
+  font-kerning: normal;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -846,6 +850,8 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
   background: #06060f;
+  font-family: inherit;
+  font-size: 1rem;
 }
 button, input, textarea, select { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -862,6 +868,7 @@ img, video, canvas { max-width: 100%; }
   [data-panel-group] { min-width: 0; }
 }
 @media (max-width: 767px) {
+  :root { font-size: clamp(14px, calc(13px + 0.2vw), 15px); }
   html, body, #root { height: 100dvh; }
   body { overscroll-behavior-y: contain; }
   .app-toolbar { gap: 6px; }
@@ -889,9 +896,9 @@ img, video, canvas { max-width: 100%; }
     gap: 2.8cqw;
   }
   .vinyl-player__track-info { gap: 2.8cqw; }
-  .vinyl-player__title { font-size: clamp(16px, 5.1cqw, 25px); }
-  .vinyl-player__artist { font-size: clamp(10px, 2.55cqw, 13px); }
-  .vinyl-player__now { font-size: clamp(9px, 2.3cqw, 12px); }
+  .vinyl-player__title { font-size: clamp(15px, 4.55cqw, 23px); }
+  .vinyl-player__artist { font-size: clamp(9px, 2.2cqw, 11px); }
+  .vinyl-player__now { font-size: clamp(8px, 2cqw, 10px); }
   .vinyl-player__transport { gap: 6.5cqw; }
   .vinyl-player__transport-btn {
     width: max(34px, 7.5cqw);
