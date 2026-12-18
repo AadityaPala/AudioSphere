@@ -35,15 +35,15 @@ export function AuthOverlay({ token }: AuthOverlayProps) {
 
       <ArtistPhotoDeck>
         <div className="artist-photo-login-card__content">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl border border-white/15 bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/30 sm:h-16 sm:w-16">
-            <Music2 className="h-7 w-7 text-white sm:h-8 sm:w-8" />
+          <div className="grid h-10 w-10 place-items-center rounded-2xl border border-white/15 bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/30 sm:h-11 sm:w-11">
+            <Music2 className="h-5 w-5 text-white sm:h-5 sm:w-5" />
           </div>
 
           <div className="text-center">
-            <h1 className="text-[28px] font-bold tracking-tight text-white sm:text-3xl">
+            <h1 className="text-[24px] font-bold tracking-tight text-white sm:text-[26px]">
               Audio<span className="text-indigo-300">Sphere</span>
             </h1>
-            <p className="mt-2 max-w-[260px] text-xs leading-relaxed text-slate-400">
+            <p className="mt-1 max-w-[260px] text-[10px] leading-relaxed text-slate-400">
               Your music, your artists, your universe.
             </p>
           </div>
@@ -51,14 +51,14 @@ export function AuthOverlay({ token }: AuthOverlayProps) {
           <div className="artist-photo-login-card__divider" />
 
           <div className="flex w-full flex-col items-center">
-            <p className="mb-3 text-[11px] font-medium tracking-wide text-slate-300">
+            <p className="mb-2 text-[10px] font-medium tracking-wide text-slate-300">
               Sign in to continue listening
             </p>
             <div
               id="google-btn-container"
-              className="relative z-10 flex min-h-11 w-full justify-center"
+              className="relative z-10 flex min-h-10 w-full justify-center"
             />
-            <p className="mt-3 text-[10px] text-slate-500">
+            <p className="mt-2 text-[9px] text-slate-500">
               Secure sign-in with Google
             </p>
           </div>
