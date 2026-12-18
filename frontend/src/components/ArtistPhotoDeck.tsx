@@ -23,7 +23,7 @@ const artists: Artist[] = [
   },
   {
     name: 'Justin Bieber',
-    image: 'https://www.universal-music.de/justinbieber/fotos',
+    image: 'https://images.universal-music.de/img/assets/632/632454/991_bl/720/justin-bieber.jpg',
     position: '50% 24%',
     source: 'https://www.universal-music.de/justinbieber/fotos',
   },
