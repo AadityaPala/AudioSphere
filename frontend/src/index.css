@@ -985,12 +985,8 @@ img, video, canvas { max-width: 100%; }
   content: "";
   pointer-events: none;
 }
-.artist-photo-deck__stage.is-expanded::before {
-  opacity: 1;
-  transform: scale(1.18);
-}
 
-/* Keep five equally sized cards on one orbit, exactly 72 degrees apart. */
+/* Five cards with centers on one circle, separated by 72° each. */
 .artist-photo-satellite {
   position: absolute;
   z-index: 2;
@@ -1011,6 +1007,8 @@ img, video, canvas { max-width: 100%; }
   pointer-events: none;
   transform: translate(-50%, -50%) scale(.48);
   transition:
+    left 850ms cubic-bezier(.18, .82, .22, 1),
+    top 850ms cubic-bezier(.18, .82, .22, 1),
     transform 850ms cubic-bezier(.18, .82, .22, 1),
     opacity 500ms ease,
     border-color 380ms ease,
@@ -1018,41 +1016,47 @@ img, video, canvas { max-width: 100%; }
     visibility 0s linear 850ms;
   -webkit-tap-highlight-color: transparent;
 }
-/* Orbit radius = 36.25% of the square stage. */
+
+/* 36.25% orbit radius; angles: -90°, -18°, 54°, 126°, 198°. */
 .artist-photo-satellite[data-slot="0"] {
-  --orbit-x: 0%;
-  --orbit-y: -36.25%;
+  --orbit-left: 50%;
+  --orbit-top: 13.75%;
   --orbit-tilt: -7deg;
 }
 .artist-photo-satellite[data-slot="1"] {
-  --orbit-x: 34.603%;
-  --orbit-y: -11.25%;
+  --orbit-left: 84.603%;
+  --orbit-top: 38.75%;
   --orbit-tilt: 8deg;
 }
 .artist-photo-satellite[data-slot="2"] {
-  --orbit-x: 21.25%;
-  --orbit-y: 29.375%;
+  --orbit-left: 71.25%;
+  --orbit-top: 79.375%;
   --orbit-tilt: -7deg;
 }
 .artist-photo-satellite[data-slot="3"] {
-  --orbit-x: -21.25%;
-  --orbit-y: 29.375%;
+  --orbit-left: 28.75%;
+  --orbit-top: 79.375%;
   --orbit-tilt: 7deg;
 }
 .artist-photo-satellite[data-slot="4"] {
-  --orbit-x: -34.603%;
-  --orbit-y: -11.25%;
+  --orbit-left: 15.397%;
+  --orbit-top: 38.75%;
   --orbit-tilt: -8deg;
 }
+.artist-photo-deck__stage.is-expanded::before {
+  opacity: 1;
+  transform: scale(1.18);
+}
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite {
+  left: var(--orbit-left);
+  top: var(--orbit-top);
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform:
-    translate(calc(-50% + var(--orbit-x)), calc(-50% + var(--orbit-y)))
-    rotate(var(--orbit-tilt))
-    scale(1);
+  transform: translate(-50%, -50%) rotate(var(--orbit-tilt)) scale(1);
   transition:
+    left 850ms cubic-bezier(.18, .82, .22, 1),
+    top 850ms cubic-bezier(.18, .82, .22, 1),
     transform 850ms cubic-bezier(.18, .82, .22, 1),
     opacity 500ms ease,
     border-color 380ms ease,
@@ -1060,19 +1064,19 @@ img, video, canvas { max-width: 100%; }
     visibility 0s;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="0"] {
-  transition-delay: 35ms, 0ms, 0ms, 0ms, 0ms;
+  transition-delay: 35ms, 35ms, 35ms, 0ms, 0ms, 0ms, 0ms;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="1"] {
-  transition-delay: 95ms, 45ms, 0ms, 0ms, 0ms;
+  transition-delay: 95ms, 95ms, 95ms, 45ms, 0ms, 0ms, 0ms;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="2"] {
-  transition-delay: 155ms, 90ms, 0ms, 0ms, 0ms;
+  transition-delay: 155ms, 155ms, 155ms, 90ms, 0ms, 0ms, 0ms;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="3"] {
-  transition-delay: 215ms, 135ms, 0ms, 0ms, 0ms;
+  transition-delay: 215ms, 215ms, 215ms, 135ms, 0ms, 0ms, 0ms;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="4"] {
-  transition-delay: 275ms, 180ms, 0ms, 0ms, 0ms;
+  transition-delay: 275ms, 275ms, 275ms, 180ms, 0ms, 0ms, 0ms;
 }
 .artist-photo-satellite img {
   position: absolute;
@@ -1268,25 +1272,26 @@ img, video, canvas { max-width: 100%; }
     height: 18%;
     border-radius: 13px;
   }
+  /* Same 72° spacing on a 145px circular orbit on phones. */
   .artist-photo-satellite[data-slot="0"] {
-    --orbit-x: 0px;
-    --orbit-y: -170px;
+    --orbit-left: 50%;
+    --orbit-top: calc(50% - 145px);
   }
   .artist-photo-satellite[data-slot="1"] {
-    --orbit-x: 161.7px;
-    --orbit-y: -52.5px;
+    --orbit-left: calc(50% + 137.83px);
+    --orbit-top: calc(50% - 44.82px);
   }
   .artist-photo-satellite[data-slot="2"] {
-    --orbit-x: 99.3px;
-    --orbit-y: 137.3px;
+    --orbit-left: calc(50% + 85.03px);
+    --orbit-top: calc(50% + 117.27px);
   }
   .artist-photo-satellite[data-slot="3"] {
-    --orbit-x: -99.3px;
-    --orbit-y: 137.3px;
+    --orbit-left: calc(50% - 85.03px);
+    --orbit-top: calc(50% + 117.27px);
   }
   .artist-photo-satellite[data-slot="4"] {
-    --orbit-x: -161.7px;
-    --orbit-y: -52.5px;
+    --orbit-left: calc(50% - 137.83px);
+    --orbit-top: calc(50% - 44.82px);
   }
   .artist-photo-satellite__name {
     right: 5px;
