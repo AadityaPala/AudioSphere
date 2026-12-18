@@ -1,6 +1,5 @@
 import {
   useState,
-  useEffect,
   type CSSProperties,
   type FocusEvent as ReactFocusEvent,
   type PointerEvent as ReactPointerEvent,
@@ -37,7 +36,7 @@ const artists: Artist[] = [
     name: 'The Weeknd',
     image: 'https://www.republicrecords.com/cdn/shop/files/TheWeeknd-Edit.jpg?v=1746649811&width=2752',
     position: '50% 27%',
-    source: 'https://www.republicrecords.com/',
+    source: 'https://www.republicrecords.com/artists/the-weeknd',
   },
   {
     name: 'Dua Lipa',
