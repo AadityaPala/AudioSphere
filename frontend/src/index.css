@@ -1100,11 +1100,11 @@ img, video, canvas { max-width: 100%; }
   transform: translate3d(-50px, -48px, 0) rotate(0deg) scale(.48);
 }
 .artist-photo-satellite[data-slot="4"] {
-  top: 32%;
-  left: 1%;
-  width: 22%;
-  height: 36%;
-  transform: translate3d(42px, 0, 0) rotate(0deg) scale(.48);
+  top: 31%;
+  right: 4%;
+  width: 24%;
+  height: 38%;
+  transform: translate3d(-42px, 0, 0) rotate(0deg) scale(.48);
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite {
   opacity: 1;
@@ -1293,7 +1293,7 @@ img, video, canvas { max-width: 100%; }
   }
   .artist-photo-satellite[data-slot="4"] {
     top: 33%;
-    left: 0;
+    right: 0;
     width: 25%;
     height: 31%;
   }
