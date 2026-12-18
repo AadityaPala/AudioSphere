@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Music2 } from 'lucide-react';
+import { ArtistPhotoDeck } from './ArtistPhotoDeck';
 import { ParticleBackground } from './ParticleBackground';
 
 interface AuthOverlayProps {
@@ -21,7 +22,7 @@ export function AuthOverlay({ token }: AuthOverlayProps) {
 
   return (
     <div
-      className={`absolute inset-0 z-[60] flex flex-col items-center justify-center bg-black/70 backdrop-blur-3xl transition-opacity duration-500 ease-in-out overflow-hidden ${
+      className={`absolute inset-0 z-[60] flex items-center justify-center overflow-x-hidden overflow-y-auto bg-black/70 px-4 py-5 backdrop-blur-3xl transition-opacity duration-500 ease-in-out sm:px-6 sm:py-8 ${
         token ? 'opacity-0' : 'opacity-100'
       }`}
     >
@@ -34,16 +35,36 @@ export function AuthOverlay({ token }: AuthOverlayProps) {
         <div className="absolute bottom-0 right-1/4 h-[45vh] w-[45vh] rounded-full bg-indigo-600/20 blur-[120px] animate-aurora-slow" />
       </div>
 
-      <div className="relative z-10 p-10 rounded-3xl bg-white/10 border border-white/15 shadow-2xl backdrop-blur-2xl flex flex-col items-center max-w-sm w-full text-center">
-        <div className="grid place-items-center w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/30 mb-5">
-          <Music2 className="w-8 h-8 text-white" />
+      <section
+        aria-label="Sign in to AudioSphere"
+        className="relative z-10 flex w-full max-w-[460px] flex-col items-center rounded-[28px] border border-white/15 bg-[#0d1020]/80 px-5 py-7 text-center shadow-[0_28px_100px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:px-9 sm:py-8"
+      >
+        <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-white/15 bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/30 sm:mb-5 sm:h-16 sm:w-16">
+          <Music2 className="h-7 w-7 text-white sm:h-8 sm:w-8" />
         </div>
-        <h1 className="text-3xl font-bold tracking-tight mb-1">
+
+        <h1 className="mb-1 text-[28px] font-bold tracking-tight text-white sm:text-3xl">
           Audio<span className="text-indigo-300">Sphere</span>
         </h1>
-        <p className="text-xs text-slate-400 mb-8">Sign in with CentralAuth to load your playlists</p>
-        <div id="google-btn-container" className="min-h-11 relative z-10" />
-      </div>
+        <p className="mb-5 max-w-[290px] text-xs leading-relaxed text-slate-400 sm:mb-6">
+          Your music, your artists, your universe.
+        </p>
+
+        <ArtistPhotoDeck />
+
+        <div className="mt-5 flex w-full flex-col items-center border-t border-white/[0.08] pt-5 sm:mt-6 sm:pt-6">
+          <p className="mb-3 text-[11px] font-medium tracking-wide text-slate-300">
+            Sign in to continue listening
+          </p>
+          <div
+            id="google-btn-container"
+            className="relative z-10 flex min-h-11 w-full justify-center"
+          />
+          <p className="mt-3 text-[10px] text-slate-500">
+            Secure sign-in with Google
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
