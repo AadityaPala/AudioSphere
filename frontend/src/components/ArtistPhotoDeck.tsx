@@ -3,6 +3,7 @@ import {
   type CSSProperties,
   type FocusEvent as ReactFocusEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
 } from 'react';
 
 interface Artist {
@@ -63,15 +64,14 @@ const artists: Artist[] = [
   },
 ];
 
-export function ArtistPhotoDeck() {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeArtist = artists[activeIndex];
-  const surroundingArtists = artists
-    .map((artist, index) => ({ artist, index }))
-    .filter(({ index }) => index !== activeIndex);
+interface ArtistPhotoDeckProps {
+  children: ReactNode;
+}
 
-  const handleCenterEnter = (event: ReactPointerEvent<HTMLButtonElement>) => {
+export function ArtistPhotoDeck({ children }: ArtistPhotoDeckProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const handleLoginCardEnter = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.pointerType === 'mouse') setIsExpanded(true);
   };
 
@@ -85,73 +85,46 @@ export function ArtistPhotoDeck() {
     }
   };
 
-  const handleCenterPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+  const handleLoginCardPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    const target = event.target;
+    const clickedGoogleControl = target instanceof Element
+      && target.closest('#google-btn-container');
+
+    if (
+      (event.pointerType === 'touch' || event.pointerType === 'pen')
+      && !clickedGoogleControl
+    ) {
       setIsExpanded((expanded) => !expanded);
     }
   };
 
   return (
-    <section className="artist-photo-deck" aria-label="Featured artists">
-      <div className="artist-photo-deck__heading">
-        <span className="artist-photo-deck__eyebrow">A FEW OF YOUR FAVORITES</span>
-        <span className="artist-photo-deck__hint">Hover to reveal</span>
-      </div>
-
+    <section className="artist-photo-deck" aria-label="AudioSphere sign in and featured artists">
       <div
         id="artist-photo-stage"
         className={'artist-photo-deck__stage' + (isExpanded ? ' is-expanded' : '')}
         onPointerLeave={handleStageLeave}
         onBlur={handleFocusLeave}
       >
-        <button
-          type="button"
-          className="artist-photo-center"
-          aria-label={isExpanded ? 'Collapse artist photo deck' : 'Expand artist photo deck'}
-          aria-expanded={isExpanded}
-          aria-controls="artist-photo-stage"
-          onPointerEnter={handleCenterEnter}
-          onPointerDown={handleCenterPointerDown}
+        <div
+          className="artist-photo-login-card"
+          aria-label="Sign in to AudioSphere"
+          tabIndex={0}
+          onPointerEnter={handleLoginCardEnter}
+          onPointerDown={handleLoginCardPointerDown}
           onFocus={() => setIsExpanded(true)}
-          onClick={(event) => {
-            if (event.detail === 0) setIsExpanded(true);
-          }}
-          style={{ '--artist-focus': activeArtist.position } as CSSProperties}
         >
-          <img
-            className="artist-photo-center__image"
-            src={activeArtist.image}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            decoding="async"
-            draggable={false}
-          />
-          <span className="artist-photo-center__veil" aria-hidden="true" />
-          <span className="artist-photo-center__content" aria-hidden="true">
-            <span className="artist-photo-center__waveform">
-              <i /><i /><i /><i /><i /><i /><i /><i /><i />
-            </span>
-            <span className="artist-photo-center__name">{activeArtist.name}</span>
-          </span>
-          <span className="artist-photo-center__ring" aria-hidden="true" />
-        </button>
+          {children}
+        </div>
 
-        {surroundingArtists.map(({ artist, index }, slot) => (
-          <button
+        {artists.map((artist, index) => (
+          <article
             key={artist.name}
-            type="button"
             className="artist-photo-satellite"
-            data-slot={slot}
-            onFocus={() => {
-              setActiveIndex(index);
-              setIsExpanded(true);
-            }}
-            onClick={() => setActiveIndex(index)}
-            aria-label={'Spotlight ' + artist.name}
-            aria-pressed={activeIndex === index}
+            data-slot={index}
+            aria-label={artist.name}
+            aria-hidden={!isExpanded}
             style={{ '--artist-focus': artist.position } as CSSProperties}
-            tabIndex={isExpanded ? 0 : -1}
           >
             <img
               src={artist.image}
@@ -165,7 +138,7 @@ export function ArtistPhotoDeck() {
             <span className="artist-photo-satellite__index" aria-hidden="true">
               0{index + 1}
             </span>
-          </button>
+          </article>
         ))}
       </div>
 
