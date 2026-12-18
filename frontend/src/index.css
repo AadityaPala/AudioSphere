@@ -949,3 +949,422 @@ img, video, canvas { max-width: 100%; }
   .vinyl-player__utility-btn { min-width: 40px; min-height: 40px; }
   .vinyl-player__seek { min-height: 6px; }
 }
+
+
+/* ── AudioSphere equal-sized login + artist fan-out ──────────────── */
+.artist-photo-deck {
+  --deck-card-width: 31%;
+  --deck-card-height: 32.5%;
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+}
+.artist-photo-deck__stage {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 840px, calc(100dvh - 100px));
+  max-width: 840px;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.artist-photo-deck__stage::before {
+  position: absolute;
+  z-index: -1;
+  inset: 9% 11%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse, rgba(99, 102, 241, .20), transparent 66%),
+    radial-gradient(ellipse, rgba(34, 211, 238, .12), transparent 74%);
+  filter: blur(28px);
+  opacity: .38;
+  transform: scale(.76);
+  transition: opacity 700ms ease, transform 900ms cubic-bezier(.2, .8, .2, 1);
+  content: "";
+  pointer-events: none;
+}
+
+/* Every photo tile uses exactly the login card's width and height. */
+.artist-photo-satellite,
+.artist-photo-login-card {
+  width: var(--deck-card-width);
+  height: var(--deck-card-height);
+}
+.artist-photo-satellite {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 20px;
+  background: #151827;
+  box-shadow: 0 17px 38px rgba(0, 0, 0, .40);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.48);
+  transition:
+    left 850ms cubic-bezier(.18, .82, .22, 1),
+    top 850ms cubic-bezier(.18, .82, .22, 1),
+    transform 850ms cubic-bezier(.18, .82, .22, 1),
+    opacity 500ms ease,
+    border-color 380ms ease,
+    box-shadow 520ms ease,
+    visibility 0s linear 850ms;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Five centers on one orbit, with a 72° angle between neighboring cards. */
+.artist-photo-satellite[data-slot="0"] {
+  --orbit-left: 50%;
+  --orbit-top: 16.5%;
+  --orbit-tilt: -7deg;
+}
+.artist-photo-satellite[data-slot="1"] {
+  --orbit-left: 81.87%;
+  --orbit-top: 39.65%;
+  --orbit-tilt: 8deg;
+}
+.artist-photo-satellite[data-slot="2"] {
+  --orbit-left: 69.68%;
+  --orbit-top: 77.07%;
+  --orbit-tilt: -7deg;
+}
+.artist-photo-satellite[data-slot="3"] {
+  --orbit-left: 30.32%;
+  --orbit-top: 77.07%;
+  --orbit-tilt: 7deg;
+}
+.artist-photo-satellite[data-slot="4"] {
+  --orbit-left: 18.13%;
+  --orbit-top: 39.65%;
+  --orbit-tilt: -8deg;
+}
+.artist-photo-deck__stage.is-expanded::before {
+  opacity: 1;
+  transform: scale(1.18);
+}
+.artist-photo-deck__stage.is-expanded .artist-photo-satellite {
+  left: var(--orbit-left);
+  top: var(--orbit-top);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) rotate(var(--orbit-tilt)) scale(1);
+  transition:
+    left 850ms cubic-bezier(.18, .82, .22, 1),
+    top 850ms cubic-bezier(.18, .82, .22, 1),
+    transform 850ms cubic-bezier(.18, .82, .22, 1),
+    opacity 500ms ease,
+    border-color 380ms ease,
+    box-shadow 520ms ease,
+    visibility 0s;
+}
+.artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="0"] {
+  transition-delay: 35ms, 35ms, 35ms, 0ms, 0ms, 0ms, 0ms;
+}
+.artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="1"] {
+  transition-delay: 95ms, 95ms, 95ms, 45ms, 0ms, 0ms, 0ms;
+}
+.artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="2"] {
+  transition-delay: 155ms, 155ms, 155ms, 90ms, 0ms, 0ms, 0ms;
+}
+.artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="3"] {
+  transition-delay: 215ms, 215ms, 215ms, 135ms, 0ms, 0ms, 0ms;
+}
+.artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="4"] {
+  transition-delay: 275ms, 275ms, 275ms, 180ms, 0ms, 0ms, 0ms;
+}
+.artist-photo-satellite img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--artist-focus, center);
+  transform: scale(1.08);
+  transition: transform 900ms cubic-bezier(.2, .8, .2, 1), filter 700ms ease;
+  filter: saturate(.86) contrast(1.03);
+  user-select: none;
+}
+.artist-photo-deck__stage.is-expanded .artist-photo-satellite img {
+  transform: scale(1.015);
+}
+.artist-photo-satellite__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 7, 16, .04) 26%, rgba(4, 7, 16, .76) 100%),
+    linear-gradient(135deg, rgba(6, 10, 23, .08), transparent 55%);
+  pointer-events: none;
+}
+.artist-photo-satellite__name {
+  position: absolute;
+  right: 12px;
+  bottom: 13px;
+  left: 12px;
+  overflow: hidden;
+  color: #fff;
+  font-size: clamp(12px, 1.7vw, 16px);
+  font-weight: 750;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 9px rgba(0, 0, 0, .58);
+  opacity: 0;
+  transform: translateY(7px);
+  transition: opacity 300ms ease 190ms, transform 420ms ease 150ms;
+}
+.artist-photo-deck__stage.is-expanded .artist-photo-satellite__name {
+  opacity: 1;
+  transform: translateY(0);
+}
+.artist-photo-satellite__index {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, .92);
+  background: rgba(5, 8, 18, .48);
+  font-size: 9px;
+  font-weight: 700;
+  backdrop-filter: blur(9px);
+}
+
+/* Central tile is the actual Google sign-in panel, same dimensions as photos. */
+.artist-photo-login-card {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, .17);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(99, 102, 241, .14), transparent 100%),
+    linear-gradient(155deg, rgba(29, 34, 54, .97), rgba(9, 12, 23, .985));
+  box-shadow:
+    0 28px 82px rgba(0, 0, 0, .52),
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    0 0 0 1px rgba(255, 255, 255, .025);
+  backdrop-filter: blur(22px);
+  transform: translate(-50%, -50%) scale(.98);
+  transition:
+    transform 620ms cubic-bezier(.2, .82, .2, 1),
+    border-color 420ms ease,
+    box-shadow 620ms ease;
+  outline: none;
+}
+.artist-photo-login-card:hover,
+.artist-photo-deck__stage.is-expanded .artist-photo-login-card {
+  border-color: rgba(165, 180, 252, .36);
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, .58),
+    0 0 0 1px rgba(129, 140, 248, .10),
+    0 0 38px rgba(99, 102, 241, .13),
+    inset 0 1px 0 rgba(255, 255, 255, .16);
+  transform: translate(-50%, -50%) scale(1.015);
+}
+.artist-photo-login-card:focus-visible {
+  outline: 2px solid rgba(165, 243, 252, .95);
+  outline-offset: 5px;
+}
+.artist-photo-login-card__content {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.artist-photo-login-card__divider {
+  width: 58px;
+  height: 1px;
+  margin: 0;
+  background: linear-gradient(90deg, transparent, rgba(165, 180, 252, .55), transparent);
+}
+.artist-photo-deck__credits {
+  position: relative;
+  z-index: 5;
+  width: min(390px, 100%);
+  margin: -2px auto 0;
+  color: rgba(148, 163, 184, .72);
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: center;
+}
+.artist-photo-deck__credits summary {
+  width: fit-content;
+  margin: 0 auto;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: color 180ms ease;
+}
+.artist-photo-deck__credits summary::-webkit-details-marker { display: none; }
+.artist-photo-deck__credits summary::before {
+  content: '+';
+  display: inline-block;
+  margin-right: 6px;
+  color: #a5b4fc;
+  font-size: 11px;
+}
+.artist-photo-deck__credits[open] summary::before { content: '−'; }
+.artist-photo-deck__credits summary:hover { color: #e2e8f0; }
+.artist-photo-deck__credits ul {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 11px;
+  background: rgba(2, 6, 23, .58);
+  list-style: none;
+  text-align: left;
+}
+.artist-photo-deck__credits li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 9px;
+}
+.artist-photo-deck__credits li span { flex: 1 1 145px; }
+.artist-photo-deck__credits a {
+  color: #a5b4fc;
+  text-decoration: underline;
+  text-decoration-color: rgba(165, 180, 252, .32);
+  text-underline-offset: 2px;
+}
+.artist-photo-deck__credits a:hover { color: #cffafe; }
+
+@media (max-width: 560px) {
+  .artist-photo-deck {
+    --deck-card-width: 35.7%;
+    --deck-card-height: 38.1%;
+  }
+  .artist-photo-deck__stage {
+    width: min(100%, 420px);
+    max-width: 420px;
+    aspect-ratio: 1 / 1;
+  }
+  .artist-photo-satellite {
+    border-radius: 16px;
+  }
+  /* Compact-screen orbit uses the same five 72° positions. */
+  .artist-photo-satellite[data-slot="0"] {
+    --orbit-left: 50%;
+    --orbit-top: 19%;
+  }
+  .artist-photo-satellite[data-slot="1"] {
+    --orbit-left: 79.48%;
+    --orbit-top: 40.43%;
+  }
+  .artist-photo-satellite[data-slot="2"] {
+    --orbit-left: 68.22%;
+    --orbit-top: 75.05%;
+  }
+  .artist-photo-satellite[data-slot="3"] {
+    --orbit-left: 31.78%;
+    --orbit-top: 75.05%;
+  }
+  .artist-photo-satellite[data-slot="4"] {
+    --orbit-left: 20.52%;
+    --orbit-top: 40.43%;
+  }
+  .artist-photo-satellite__name {
+    right: 6px;
+    bottom: 8px;
+    left: 7px;
+    font-size: 9px;
+  }
+  .artist-photo-satellite__index {
+    top: 6px;
+    left: 6px;
+    width: 19px;
+    height: 19px;
+    border-radius: 6px;
+    font-size: 7px;
+  }
+  .artist-photo-login-card {
+    padding: 8px 10px;
+    border-radius: 17px;
+  }
+  .artist-photo-login-card__content {
+    width: 182%;
+    gap: 4px;
+    transform: scale(.55);
+  }
+  .artist-photo-login-card__divider { width: 45px; }
+  #google-btn-container {
+    min-height: 40px !important;
+    transform: none;
+  }
+  .artist-photo-deck__credits { margin-top: 4px; }
+}
+@media (max-width: 370px) {
+  .artist-photo-login-card__content {
+    width: 100%;
+    gap: 3px;
+    transform: none;
+  }
+  .artist-photo-login-card__content > div:first-child {
+    width: 30px;
+    height: 30px;
+  }
+  .artist-photo-login-card__content > div:first-child svg {
+    width: 16px;
+    height: 16px;
+  }
+  .artist-photo-login-card__content h1 {
+    font-size: 18px;
+    line-height: 1.1;
+  }
+  .artist-photo-login-card__content > div:nth-child(2) p {
+    margin-top: 2px;
+    font-size: 8px;
+    line-height: 1.1;
+  }
+  .artist-photo-login-card__content > div:last-child > p:first-child {
+    margin-bottom: 3px;
+    font-size: 8px;
+  }
+  #google-btn-container {
+    min-height: 20px !important;
+    transform: scale(.47);
+    transform-origin: center;
+  }
+  .artist-photo-login-card__content > div:last-child > p:last-child {
+    margin-top: 1px;
+    font-size: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artist-photo-deck__stage::before,
+  .artist-photo-login-card,
+  .artist-photo-satellite,
+  .artist-photo-satellite img,
+  .artist-photo-satellite__name {
+    transition: none !important;
+  }
+}

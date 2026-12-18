@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Music2 } from 'lucide-react';
+import { ArtistPhotoDeck } from './ArtistPhotoDeck';
 import { ParticleBackground } from './ParticleBackground';
 
 interface AuthOverlayProps {
@@ -21,29 +22,48 @@ export function AuthOverlay({ token }: AuthOverlayProps) {
 
   return (
     <div
-      className={`absolute inset-0 z-[60] flex flex-col items-center justify-center bg-black/70 backdrop-blur-3xl transition-opacity duration-500 ease-in-out overflow-hidden ${
-        token ? 'opacity-0' : 'opacity-100'
-      }`}
+      className={"absolute inset-0 z-[60] flex items-center justify-center overflow-x-hidden overflow-y-auto bg-black/70 px-3 py-5 backdrop-blur-3xl transition-opacity duration-500 ease-in-out sm:px-6 sm:py-8 " + (token ? 'opacity-0' : 'opacity-100')}
     >
       {/* Interactive particle background — login page only */}
       <ParticleBackground />
 
-      {/* Ambient gradient glow behind the login card */}
+      {/* Ambient gradient glow behind the login composition */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 left-1/4 h-[50vh] w-[50vh] rounded-full bg-blue-600/20 blur-[120px] animate-aurora" />
         <div className="absolute bottom-0 right-1/4 h-[45vh] w-[45vh] rounded-full bg-indigo-600/20 blur-[120px] animate-aurora-slow" />
       </div>
 
-      <div className="relative z-10 p-10 rounded-3xl bg-white/10 border border-white/15 shadow-2xl backdrop-blur-2xl flex flex-col items-center max-w-sm w-full text-center">
-        <div className="grid place-items-center w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/30 mb-5">
-          <Music2 className="w-8 h-8 text-white" />
+      <ArtistPhotoDeck>
+        <div className="artist-photo-login-card__content">
+          <div className="grid h-10 w-10 place-items-center rounded-2xl border border-white/15 bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/30 sm:h-11 sm:w-11">
+            <Music2 className="h-5 w-5 text-white sm:h-5 sm:w-5" />
+          </div>
+
+          <div className="text-center">
+            <h1 className="text-[24px] font-bold tracking-tight text-white sm:text-[26px]">
+              Audio<span className="text-indigo-300">Sphere</span>
+            </h1>
+            <p className="mt-1 max-w-[260px] text-[10px] leading-relaxed text-slate-400">
+              Your music, your artists, your universe.
+            </p>
+          </div>
+
+          <div className="artist-photo-login-card__divider" />
+
+          <div className="flex w-full flex-col items-center">
+            <p className="mb-2 text-[10px] font-medium tracking-wide text-slate-300">
+              Sign in to continue listening
+            </p>
+            <div
+              id="google-btn-container"
+              className="relative z-10 flex min-h-10 w-full justify-center"
+            />
+            <p className="mt-2 text-[9px] text-slate-500">
+              Secure sign-in with Google
+            </p>
+          </div>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight mb-1">
-          Audio<span className="text-indigo-300">Sphere</span>
-        </h1>
-        <p className="text-xs text-slate-400 mb-8">Sign in with CentralAuth to load your playlists</p>
-        <div id="google-btn-container" className="min-h-11 relative z-10" />
-      </div>
+      </ArtistPhotoDeck>
     </div>
   );
 }
