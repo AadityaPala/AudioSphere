@@ -227,7 +227,7 @@ export default function App() {
   const showOnboarding = !!token && onboarding.loaded && onboarding.needsOnboarding;
 
   return (
-    <div className="relative h-screen w-screen flex flex-col bg-[#06060f] text-slate-100 overflow-hidden font-sans">
+    <div className="relative h-[100dvh] min-h-[100svh] w-full max-w-[100vw] flex flex-col bg-[#06060f] text-slate-100 overflow-hidden font-sans">
 
       {/* Deep, colorful ambient gradient background */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -263,7 +263,7 @@ export default function App() {
       <AuthOverlay token={token} />
 
       {token && (
-        <div className="flex items-center gap-1.5 px-3 pt-3 xl:px-4 xl:pt-4">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 px-3 pt-3 pb-1 sm:px-4 sm:pt-4">
           <button
             onClick={() => setView('home')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all duration-300 ${
@@ -303,10 +303,10 @@ export default function App() {
 
       {token && (
         <div
-          className="flex-1 min-h-0 w-full p-3 xl:p-4 xl:pt-3"
+          className="flex-1 min-h-0 min-w-0 w-full p-2 sm:p-3 xl:p-4 xl:pt-3"
           style={{ display: view === 'home' ? undefined : 'none' }}
         >
-          <div className="h-full w-full bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
+          <div className="h-full min-h-0 min-w-0 w-full bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden">
             <HomePage
               active={view === 'home'}
               displayName={onboarding.displayName}
@@ -322,7 +322,7 @@ export default function App() {
       {/* Keep the player UI mounted while Home is active so view switches cannot tear it down. */}
       <>
           {/* Desktop resizable layout — player panel must allow disc to protrude (overflow visible) */}
-          <div className="hidden xl:flex flex-1 min-h-0 w-full p-3 lg:p-4 xl:pt-3" style={{ display: view === 'player' ? undefined : 'none' }}>
+          <div className="hidden xl:flex flex-1 min-h-0 min-w-0 w-full p-3 xl:p-4 xl:pt-3" style={{ display: view === 'player' ? undefined : 'none' }}>
             <Group orientation="horizontal" className="flex w-full h-full gap-2">
               <Panel id="sidebar" defaultSize="22%" minSize="16%" maxSize="32%">
                 <Sidebar
@@ -360,7 +360,7 @@ export default function App() {
           </div>
 
           {/* Mobile / tablet layout: stacked flex, drawer for info */}
-          <div className="xl:hidden flex flex-1 min-h-0 w-full gap-3 p-3 xl:pt-3" style={{ display: view === 'player' ? undefined : 'none' }}>
+          <div className="xl:hidden flex flex-1 min-h-0 min-w-0 w-full gap-2 sm:gap-3 p-2 sm:p-3" style={{ display: view === 'player' ? undefined : 'none' }}>
             <Sidebar
               songs={player.songs}
               queueMode={player.mode}
