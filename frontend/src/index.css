@@ -824,3 +824,65 @@ input[type=range]::-webkit-slider-thumb:hover {
     transition: none;
   }
 }
+
+
+/* ── Responsive application foundation ───────────────────────────── */
+:root {
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+}
+* { box-sizing: border-box; }
+html, body, #root {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+body { overflow: hidden; overscroll-behavior: none; }
+button, input, textarea, select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+img, video, canvas, svg { max-width: 100%; }
+:focus-visible { outline: 2px solid rgba(103, 232, 249, .9); outline-offset: 3px; }
+
+/* Keep flex/grid children from forcing the viewport wider than the device. */
+#root, #root > *, main, section, aside { min-width: 0; }
+.custom-scrollbar { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,.28) transparent; }
+
+@media (max-width: 1279px) {
+  .vinyl-player { min-width: 0; }
+  [data-panel-group] { min-width: 0; }
+}
+@media (max-width: 767px) {
+  html, body, #root { height: 100dvh; }
+  body { overscroll-behavior-y: contain; }
+  ::-webkit-scrollbar { width: 3px; height: 3px; }
+  input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px; }
+  .vinyl-player { padding: 5px 27px 5px 5px; }
+  .vinyl-player__scene { width: min(100%, calc(76dvh * .793)); }
+  .vinyl-player__volume-rail { min-height: 112px; }
+  .vinyl-player__transport-btn { width: max(34px, 7cqw); height: max(34px, 7cqw); }
+  .vinyl-player__utility-btn { width: max(32px, 6cqw); height: max(32px, 6cqw); }
+  .vinyl-player__play-btn { min-width: 46px; min-height: 46px; }
+}
+@media (max-width: 380px) {
+  .vinyl-player { padding-right: 24px; }
+  .vinyl-player__scene { width: min(100%, calc(70dvh * .793)); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .vinyl-player__scene { width: min(100%, calc(68dvh * .793)); }
+  .vinyl-player__volume-rail { min-height: 90px; }
+}
+/* Respect reduced-motion preferences across the full interface. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
