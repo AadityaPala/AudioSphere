@@ -99,6 +99,7 @@ export function ArtistPhotoDeck() {
       </div>
 
       <div
+        id="artist-photo-stage"
         className={'artist-photo-deck__stage' + (isExpanded ? ' is-expanded' : '')}
         onPointerLeave={handleStageLeave}
         onBlur={handleFocusLeave}
@@ -108,7 +109,7 @@ export function ArtistPhotoDeck() {
           className="artist-photo-center"
           aria-label={isExpanded ? 'Collapse artist photo deck' : 'Expand artist photo deck'}
           aria-expanded={isExpanded}
-          aria-controls="artist-photo-credits"
+          aria-controls="artist-photo-stage"
           onPointerEnter={handleCenterEnter}
           onPointerDown={handleCenterPointerDown}
           onFocus={() => setIsExpanded(true)}
