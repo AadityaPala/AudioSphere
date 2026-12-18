@@ -951,22 +951,21 @@ img, video, canvas { max-width: 100%; }
 }
 
 
-/* ── AudioSphere login card + artist fan-out collage ─────────────── */
+/* ── AudioSphere login card + circular artist fan-out ───────────── */
 .artist-photo-deck {
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: 820px;
   min-width: 0;
   margin: 0 auto;
 }
 .artist-photo-deck__stage {
   position: relative;
   isolation: isolate;
-  width: 100%;
-  max-width: 780px;
-  height: clamp(430px, 66vh, 540px);
-  min-height: 430px;
+  width: min(100%, 800px, calc(100dvh - 116px));
+  max-width: 800px;
+  aspect-ratio: 1 / 1;
+  height: auto;
   margin: 0 auto;
   overflow: visible;
   touch-action: pan-y;
@@ -974,7 +973,7 @@ img, video, canvas { max-width: 100%; }
 .artist-photo-deck__stage::before {
   position: absolute;
   z-index: -1;
-  inset: 10% 13%;
+  inset: 9% 11%;
   border-radius: 50%;
   background:
     radial-gradient(ellipse, rgba(99, 102, 241, .20), transparent 66%),
@@ -991,68 +990,15 @@ img, video, canvas { max-width: 100%; }
   transform: scale(1.18);
 }
 
-/* The actual sign-in surface is the focal card — never an artist portrait. */
-.artist-photo-login-card {
-  position: absolute;
-  z-index: 4;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  width: min(390px, calc(100% - 44px));
-  min-height: 328px;
-  align-items: center;
-  justify-content: center;
-  padding: 28px 30px;
-  border: 1px solid rgba(255, 255, 255, .17);
-  border-radius: 28px;
-  background:
-    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(99, 102, 241, .14), transparent 100%),
-    linear-gradient(155deg, rgba(29, 34, 54, .97), rgba(9, 12, 23, .985));
-  box-shadow:
-    0 28px 82px rgba(0, 0, 0, .52),
-    inset 0 1px 0 rgba(255, 255, 255, .12),
-    0 0 0 1px rgba(255, 255, 255, .025);
-  backdrop-filter: blur(22px);
-  transform: translate(-50%, -50%) scale(.98);
-  transition:
-    transform 620ms cubic-bezier(.2, .82, .2, 1),
-    border-color 420ms ease,
-    box-shadow 620ms ease;
-  outline: none;
-}
-.artist-photo-login-card:hover,
-.artist-photo-deck__stage.is-expanded .artist-photo-login-card {
-  border-color: rgba(165, 180, 252, .36);
-  box-shadow:
-    0 32px 90px rgba(0, 0, 0, .58),
-    0 0 0 1px rgba(129, 140, 248, .10),
-    0 0 38px rgba(99, 102, 241, .13),
-    inset 0 1px 0 rgba(255, 255, 255, .16);
-  transform: translate(-50%, -50%) scale(1.015);
-}
-.artist-photo-login-card:focus-visible {
-  outline: 2px solid rgba(165, 243, 252, .95);
-  outline-offset: 5px;
-}
-.artist-photo-login-card__content {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-}
-.artist-photo-login-card__divider {
-  width: 64px;
-  height: 1px;
-  margin: 1px 0;
-  background: linear-gradient(90deg, transparent, rgba(165, 180, 252, .55), transparent);
-}
-
-/* Artist cards start behind the sign-in surface and fan out on hover. */
+/* Keep five equally sized cards on one orbit, exactly 72 degrees apart. */
 .artist-photo-satellite {
   position: absolute;
   z-index: 2;
+  top: 50%;
+  left: 50%;
   display: block;
+  width: 18.75%;
+  height: 20%;
   overflow: hidden;
   min-width: 0;
   padding: 0;
@@ -1063,52 +1009,49 @@ img, video, canvas { max-width: 100%; }
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate3d(0, 0, 0) rotate(0deg) scale(.48);
+  transform: translate(-50%, -50%) scale(.48);
   transition:
     transform 850ms cubic-bezier(.18, .82, .22, 1),
     opacity 500ms ease,
     border-color 380ms ease,
     box-shadow 520ms ease,
     visibility 0s linear 850ms;
+  -webkit-tap-highlight-color: transparent;
 }
+/* Orbit radius = 36.25% of the square stage. */
 .artist-photo-satellite[data-slot="0"] {
-  top: 3%;
-  left: 5%;
-  width: 24%;
-  height: 39%;
-  transform: translate3d(54px, 50px, 0) rotate(0deg) scale(.48);
+  --orbit-x: 0%;
+  --orbit-y: -36.25%;
+  --orbit-tilt: -7deg;
 }
 .artist-photo-satellite[data-slot="1"] {
-  top: 2%;
-  right: 5%;
-  width: 24%;
-  height: 40%;
-  transform: translate3d(-54px, 52px, 0) rotate(0deg) scale(.48);
+  --orbit-x: 34.603%;
+  --orbit-y: -11.25%;
+  --orbit-tilt: 8deg;
 }
 .artist-photo-satellite[data-slot="2"] {
-  bottom: 3%;
-  left: 5%;
-  width: 25%;
-  height: 38%;
-  transform: translate3d(50px, -48px, 0) rotate(0deg) scale(.48);
+  --orbit-x: 21.25%;
+  --orbit-y: 29.375%;
+  --orbit-tilt: -7deg;
 }
 .artist-photo-satellite[data-slot="3"] {
-  right: 5%;
-  bottom: 3%;
-  width: 25%;
-  height: 38%;
-  transform: translate3d(-50px, -48px, 0) rotate(0deg) scale(.48);
+  --orbit-x: -21.25%;
+  --orbit-y: 29.375%;
+  --orbit-tilt: 7deg;
 }
 .artist-photo-satellite[data-slot="4"] {
-  top: 31%;
-  right: 4%;
-  width: 24%;
-  height: 38%;
-  transform: translate3d(-42px, 0, 0) rotate(0deg) scale(.48);
+  --orbit-x: -34.603%;
+  --orbit-y: -11.25%;
+  --orbit-tilt: -8deg;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
+  transform:
+    translate(calc(-50% + var(--orbit-x)), calc(-50% + var(--orbit-y)))
+    rotate(var(--orbit-tilt))
+    scale(1);
   transition:
     transform 850ms cubic-bezier(.18, .82, .22, 1),
     opacity 500ms ease,
@@ -1117,24 +1060,19 @@ img, video, canvas { max-width: 100%; }
     visibility 0s;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="0"] {
-  transform: translate3d(0, 0, 0) rotate(-10deg) scale(1);
   transition-delay: 35ms, 0ms, 0ms, 0ms, 0ms;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="1"] {
-  transform: translate3d(0, 0, 0) rotate(9deg) scale(1);
   transition-delay: 95ms, 45ms, 0ms, 0ms, 0ms;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="2"] {
-  transform: translate3d(0, 0, 0) rotate(8deg) scale(1);
   transition-delay: 155ms, 90ms, 0ms, 0ms, 0ms;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="3"] {
-  transform: translate3d(0, 0, 0) rotate(-9deg) scale(1);
   transition-delay: 215ms, 135ms, 0ms, 0ms, 0ms;
 }
 .artist-photo-deck__stage.is-expanded .artist-photo-satellite[data-slot="4"] {
-  transform: translate3d(0, 0, 0) rotate(-6deg) scale(1);
-  transition-delay: 125ms, 70ms, 0ms, 0ms, 0ms;
+  transition-delay: 275ms, 180ms, 0ms, 0ms, 0ms;
 }
 .artist-photo-satellite img {
   position: absolute;
@@ -1200,6 +1138,63 @@ img, video, canvas { max-width: 100%; }
   font-weight: 700;
   backdrop-filter: blur(9px);
 }
+
+/* Central tile remains the real, interactive Google sign-in panel. */
+.artist-photo-login-card {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: min(390px, 48.75%);
+  min-height: min(328px, 41%);
+  align-items: center;
+  justify-content: center;
+  padding: 28px 30px;
+  border: 1px solid rgba(255, 255, 255, .17);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(99, 102, 241, .14), transparent 100%),
+    linear-gradient(155deg, rgba(29, 34, 54, .97), rgba(9, 12, 23, .985));
+  box-shadow:
+    0 28px 82px rgba(0, 0, 0, .52),
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    0 0 0 1px rgba(255, 255, 255, .025);
+  backdrop-filter: blur(22px);
+  transform: translate(-50%, -50%) scale(.98);
+  transition:
+    transform 620ms cubic-bezier(.2, .82, .2, 1),
+    border-color 420ms ease,
+    box-shadow 620ms ease;
+  outline: none;
+}
+.artist-photo-login-card:hover,
+.artist-photo-deck__stage.is-expanded .artist-photo-login-card {
+  border-color: rgba(165, 180, 252, .36);
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, .58),
+    0 0 0 1px rgba(129, 140, 248, .10),
+    0 0 38px rgba(99, 102, 241, .13),
+    inset 0 1px 0 rgba(255, 255, 255, .16);
+  transform: translate(-50%, -50%) scale(1.015);
+}
+.artist-photo-login-card:focus-visible {
+  outline: 2px solid rgba(165, 243, 252, .95);
+  outline-offset: 5px;
+}
+.artist-photo-login-card__content {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.artist-photo-login-card__divider {
+  width: 64px;
+  height: 1px;
+  margin: 1px 0;
+  background: linear-gradient(90deg, transparent, rgba(165, 180, 252, .55), transparent);
+}
 .artist-photo-deck__credits {
   position: relative;
   z-index: 5;
@@ -1256,46 +1251,42 @@ img, video, canvas { max-width: 100%; }
 
 @media (max-width: 560px) {
   .artist-photo-deck__stage {
-    height: 482px;
-    min-height: 482px;
+    width: 100%;
+    max-width: 420px;
+    height: 520px;
+    min-height: 520px;
+    aspect-ratio: auto;
   }
   .artist-photo-login-card {
-    width: min(350px, calc(100% - 38px));
-    min-height: 320px;
-    padding: 25px 22px;
+    width: min(310px, calc(100% - 38px));
+    min-height: 280px;
+    padding: 22px 18px;
   }
+  .artist-photo-login-card__content { gap: 15px; }
   .artist-photo-satellite {
-    border-radius: 14px;
+    width: 17%;
+    height: 18%;
+    border-radius: 13px;
   }
   .artist-photo-satellite[data-slot="0"] {
-    top: 1%;
-    left: 2%;
-    width: 31%;
-    height: 29%;
+    --orbit-x: 0px;
+    --orbit-y: -170px;
   }
   .artist-photo-satellite[data-slot="1"] {
-    top: 1%;
-    right: 2%;
-    width: 30%;
-    height: 29%;
+    --orbit-x: 161.7px;
+    --orbit-y: -52.5px;
   }
   .artist-photo-satellite[data-slot="2"] {
-    bottom: 1%;
-    left: 2%;
-    width: 31%;
-    height: 29%;
+    --orbit-x: 99.3px;
+    --orbit-y: 137.3px;
   }
   .artist-photo-satellite[data-slot="3"] {
-    right: 2%;
-    bottom: 1%;
-    width: 30%;
-    height: 29%;
+    --orbit-x: -99.3px;
+    --orbit-y: 137.3px;
   }
   .artist-photo-satellite[data-slot="4"] {
-    top: 33%;
-    right: 0;
-    width: 25%;
-    height: 31%;
+    --orbit-x: -161.7px;
+    --orbit-y: -52.5px;
   }
   .artist-photo-satellite__name {
     right: 5px;
@@ -1310,23 +1301,6 @@ img, video, canvas { max-width: 100%; }
     height: 18px;
     border-radius: 6px;
     font-size: 7px;
-  }
-  .artist-photo-login-card__content { gap: 16px; }
-}
-@media (max-width: 370px) {
-  .artist-photo-deck__stage {
-    height: 456px;
-    min-height: 456px;
-  }
-  .artist-photo-login-card {
-    width: calc(100% - 30px);
-    padding: 22px 17px;
-  }
-}
-@media (max-height: 650px) and (min-width: 561px) {
-  .artist-photo-deck__stage {
-    height: 445px;
-    min-height: 445px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
